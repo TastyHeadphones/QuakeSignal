@@ -1,0 +1,21 @@
+{
+  "name": "QuakeSignal",
+  "localizedNames": { "ja": "震息", "zh-Hans": "震息" },
+  "id": "com.quakesignal.app",
+  "version": "2.0.0",
+  "build": 30,
+  "nsh": ">=0.10, <0.11",
+  "icon": "assets/icon.png",
+  "theme": "theme.json",
+  "locales": ["ja", "zh"],
+  "statusBar": { "foreground": "auto" },
+  "window": {
+    "title": "QuakeSignal",
+    "defaultSize": { "width": 1100, "height": 760 },
+    "minSize": { "width": 420, "height": 560 }
+  },
+  "application": { "quitMode": "platform" },
+  "ios": {
+    "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+  }
+}

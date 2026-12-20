@@ -1,0 +1,136 @@
+name: App
+
+# Type-checks, tests and packages the nsh client in app/ on GitHub-hosted
+# runners. Packages are unsigned build artifacts, never store uploads.
+
+on:
+  push:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NSH_VERSION: "0.10"
+
+jobs:
+  validate:
+    name: Check and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up nsh
+        uses: native-shell/setup-nsh@1c198b17b9d7af36855917cf8c1934652c70e54c # v1.0.0
+        with:
+          version: ${{ env.NSH_VERSION }}
+
+      - name: Show nsh version
+        run: nsh --version
+
+      - name: Type-check
+        run: nsh check
+
+      - name: Build
+        run: nsh build --release
+
+      - name: Test
+        run: nsh test --junit test-results.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: test-results
+          path: app/test-results.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  package:
+    name: Package ${{ matrix.target }}
+    needs: validate
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: web
+            runner: ubuntu-24.04
+            components: web
+          - target: linux
+            runner: ubuntu-24.04
+            components: ""
+          - target: android
+            runner: ubuntu-24.04
+            components: android
+          - target: macos
+            runner: macos-15
+            components: ""
+          - target: ios-simulator
+            runner: macos-15
+            components: ios
+          - target: windows
+            runner: windows-2022
+            components: ""
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up nsh
+        uses: native-shell/setup-nsh@1c198b17b9d7af36855917cf8c1934652c70e54c # v1.0.0
+        with:
+          version: ${{ env.NSH_VERSION }}
+          components: ${{ matrix.components }}
+
+      - name: Set up Java
+        if: matrix.target == 'android'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        if: matrix.target == 'android'
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platforms;android-36" "build-tools;35.0.1" "platform-tools" > /dev/null
+
+      - name: Package
+        run: nsh package App.tsx --target "${{ matrix.target }}"
+
+      - name: List output
+        run: ls -la .nsh/out
+
+      - name: Upload package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: QuakeSignal-${{ matrix.target }}
+          path: app/.nsh/out/
+          if-no-files-found: error
+          retention-days: 14

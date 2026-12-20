@@ -2,7 +2,7 @@
 
 **UNUSED — DO NOT SEND FOR THE CURRENT RELEASE.** On 20 August 2026, the
 release owner chose the published-terms route recorded in
-[`ios/AppStore/content-rights-evidence.md`](../ios/AppStore/content-rights-evidence.md)
+the release owner's content-rights evidence
 and removed written Wolfx outreach as a release prerequisite. This file is
 retained only as a contingency if Apple, Wolfx, or an upstream source later
 requests additional written authorization.
@@ -134,7 +134,7 @@ to the public repository.
 - Answer **Yes** in App Store Connect to the question that the app contains,
   shows, or accesses third-party content.
 - For the current release, follow the published-terms/source mapping and
-  action-time recheck in `../ios/AppStore/content-rights-evidence.md`; this
+  action-time recheck in the content-rights evidence; this
   contingency request is not a prerequisite.
 - If Apple or a source requires additional written authorization, stop the
   affected source or territories until the updated request and response cover

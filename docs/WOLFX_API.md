@@ -11,8 +11,8 @@ provincial earthquake-administration data. Review the current
 [Open API documentation](https://wolfx.jp/en/docs/open-api/) before shipping an
 app that depends on it. No Wolfx email is planned for Apple build 8.
 
-For App Store distribution, use the reviewed published-terms mapping in
-[`content-rights-evidence.md`](../ios/AppStore/content-rights-evidence.md).
+For store distribution, keep a reviewed mapping of the published terms with
+the release evidence.
 The release owner decided on 20 August 2026 not to send the contingency request
 in [`WOLFX_PERMISSION_REQUEST.md`](WOLFX_PERMISSION_REQUEST.md). Open-source
 licensing of QuakeSignal is not itself permission for a third-party service:

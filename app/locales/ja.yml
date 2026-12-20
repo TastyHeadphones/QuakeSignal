@@ -1,0 +1,256 @@
+meta:
+  language: ja
+
+section:
+  label: セクション
+  home: いま
+  reports: 地震情報
+  radar: レーダー
+  guide: ガイド
+  settings: 設定
+
+tray:
+  open: QuakeSignal を開く
+
+common:
+  back: 戻る
+
+home:
+  status:
+    normal:
+      title: 周辺は落ち着いています
+      body: 警戒範囲内に有効な警報はありません。
+      badge: 平常
+    caution:
+      title: 周辺で最近揺れがありました
+      body: ここ数時間に警戒範囲内で地震が観測されました。
+      badge: 注意
+    alert:
+      title: 緊急地震速報
+      body: お住まいの地域に有効な緊急地震速報があります。すぐに身を守ってください。
+      badge: 警報
+    training:
+      title: 訓練報
+      body: 訓練用の電文が有効です。実際の地震ではありません。
+      badge: 訓練
+  noCity: 都市が未設定です
+  chooseCity: 都市を選ぶ
+  traceLabel: "過去48時間の地震 %{count} 件"
+  trace48h: 過去48時間
+  lastNearby: "直近の周辺地震 %{time}"
+  activeWarning: 有効な警報
+  latest: 最新の地震情報
+  nearbyRecent: 最近の周辺地震
+  recent: 最近の地震
+  loading: 地震情報を読み込み中…
+  failed: 地震情報を取得できません
+  failedBody: フィードに接続できませんでした。接続が戻るとリアルタイム警報が再開します。
+  quiet: まだ情報はありません。
+
+time:
+  now: 今
+  justNow: たった今
+  minutesAgo: "%{count}分前"
+  hoursAgo: "%{count}時間前"
+
+unit:
+  km: "%{value} km"
+
+feed:
+  live: 受信中
+  connecting: 接続中…
+  offline: オフライン
+  retry: 再試行
+  updated: "%{time} 更新"
+
+status:
+  preliminary: 速報
+  final: 最終報
+  cancelled: 取消
+  training: 訓練
+
+kind:
+  eew: 緊急地震速報
+  report: 地震情報
+
+source:
+  jma_eew: 気象庁 緊急地震速報
+  sc_eew: 四川 地震警報
+  cenc_eew: 中国地震台網 地震警報
+  fj_eew: 福建 地震警報
+  cq_eew: 重慶 地震警報
+  jma_eqlist: 気象庁 地震情報
+  cenc_eqlist: 中国地震台網 地震情報
+
+compass:
+  "N": "北"
+  "NE": "北東"
+  "E": "東"
+  "SE": "南東"
+  "S": "南"
+  "SW": "南西"
+  "W": "西"
+  "NW": "北西"
+
+detail:
+  title: 地震
+  missing: この地震は履歴に残っていません。
+  cancelledNote: この警報は発表元により取り消されました。
+  facts: 詳細
+  magnitude: マグニチュード
+  intensity: 最大震度
+  depth: 深さ
+  origin: 発生時刻
+  reported: 発表
+  coordinates: 震源座標
+  distance: 距離
+  source: 情報源
+  plotLabel: 都市から見た震央の位置
+  timeline: 更新履歴
+  revision: "第%{serial}報"
+
+disclaimer:
+  short: 公式の警報サービスではありません。自治体の指示に従ってください。
+  long: QuakeSignal は公開されている地震フィードを受信したまま中継します。警報は遅れたり、誤っていたり、届かなかったりすることがあります。公式の警報サービスではありません。必ず自治体や公式の警報に従ってください。
+
+reports:
+  kind: 種類
+  all: すべて
+  warnings: 速報
+  reports: 地震情報
+  magnitude: マグニチュード
+  anyMagnitude: 指定なし
+  area: 範囲
+  everywhere: すべての地域
+  nearby: 周辺
+  emptyTitle: 該当する地震はありません
+  emptyBody: 絞り込みを変更するか、引っ張って更新してください。
+  count: "%{count} 件"
+
+radar:
+  around: "%{city} 周辺"
+  region: 日本と中国
+  radiusNote: "破線: 警戒範囲 %{radius}"
+  noCity: 設定で都市を選ぶと、その都市を中心に表示します。
+  label: "震央 %{count} 件のレーダー"
+  inRadius: 警戒範囲内
+  none: 警戒範囲内の地震はありません。
+  legend:
+    minor: M4 未満
+    moderate: M4〜5
+    strong: M5〜6
+    severe: M6 以上
+
+guide:
+  dropCover: 姿勢を低く、頭を守り、動かない
+  dropCoverBody: 姿勢を低くし、丈夫な物の下で頭と首を守り、揺れがおさまるまでつかまってください。
+  offline: オフラインで利用可能
+  during: 地震発生時
+  afterTitle: 揺れがおさまったら
+  after:
+    item1: 自分と家族にけがが無いか確認してください
+    item2: ガス・電気を止め、余震に注意してください
+    item3: 指示に従い落ち着いて避難し、エレベーターは使用しないでください
+  kitTitle: "非常持ち出し袋 %{done}/%{total}"
+  kit:
+    water: 飲料水
+    firstAid: 救急用品
+    flashlight: 懐中電灯・ホイッスル
+    powerBank: モバイルバッテリー
+    documents: 身分証明書のコピー
+  family:
+    title: 家族の安否確認
+    add: 家族の安否確認を設定
+    addBody: 緊急連絡先と集合場所を一つ保存します。
+    explanation: 緊急連絡先をこの端末内にローカルで保存します。災害時にすぐ確認できます。どこにも送信されません。
+    name: 氏名
+    phone: 電話番号
+    meetingPoint: 集合場所
+    meetingPointHint: 例：駅前の公園
+    call: "%{name} に電話"
+  steps: 行動のポイント
+  topic:
+    indoor:
+      title: 屋内にいるとき
+      summary: 姿勢を低く、頭を守り、動かない ・窓から離れる
+      step1: 倒れる前に低い姿勢を取ってください
+      step2: 丈夫な机やテーブルの下に隠れてください
+      step3: 揺れがおさまるまで家具につかまってください
+      step4: 窓、鏡、落下しそうな物から離れてください
+    outdoor:
+      title: 屋外にいるとき
+      summary: 建物、電線、看板から離れてください
+      step1: 建物や樹木から離れた開けた場所へ移動してください
+      step2: 倒れてくる電線、ガラス、看板に注意してください
+      step3: 橋や高架、トンネルは避けてください
+    elevator:
+      title: エレベーター内にいるとき
+      summary: 全ての階のボタンを押し、できるだけ早く降りてください
+      step1: 全ての階のボタンを押してください
+      step2: 最初に扉が開いた階で降りてください
+      step3: 揺れている間・直後はエレベーターを使用しないでください
+    car:
+      title: 車を運転中
+      summary: 橋やトンネルを避け、ゆっくり路肩に停車してください
+      step1: 徐々に速度を落とし、路肩に停車してください
+      step2: 橋、高架、トンネル内での停車は避けてください
+      step3: 揺れがおさまるまで車内で待機し、その後慎重に移動してください
+
+settings:
+  location: 地域
+  locationNote: 都市はこの端末内にのみ保存され、距離の計算と通知の絞り込みに使われます。
+  city: 都市
+  chooseCity: 選択…
+  searchCity: 都市を検索
+  radius: 警戒範囲
+  alerts: 通知
+  alertsNote: QuakeSignal の起動中、リアルタイムフィードから通知します。
+  permissionDenied: システム設定で QuakeSignal の通知がオフになっています。
+  notifications: 通知
+  notificationsBody: 条件に合う警報と地震情報を通知します。
+  minMagnitude: 最小マグニチュード
+  alarm: 警報音
+  alarmBody: アプリを開いているとき、警報で警報音を鳴らします。
+  training: 訓練報
+  trainingBody: 発表元の訓練用電文も含めます。
+  testAlarm: 警報音をテスト
+  sources: 情報源
+  sourcesNote: 通知に使うフィードを選びます。
+  display: 表示
+  appearance: 外観
+  system: システム
+  light: ライト
+  dark: ダーク
+  language: 言語
+  about: 情報
+  aboutRow: QuakeSignal について
+  clearHistory: 履歴を消去
+  version: "バージョン %{version}"
+
+notify:
+  cancelled: 警報取消
+  final: 緊急地震速報（最終報）
+  training: 訓練報
+  updated: 緊急地震速報（続報）
+  warning: 緊急地震速報
+  report: 地震情報
+
+emergency:
+  title: 緊急地震速報
+  trainingTitle: 訓練報
+  action: 姿勢を低く、頭を守り、動かない
+  arrival: "約 %{seconds} 秒後に揺れが到達する可能性があります"
+  arrived: すでに揺れが到達している可能性があります
+  disclaimer: 推定値です。到達時刻は誤っている場合があります。
+  dismiss: 閉じる
+  details: 詳細
+
+about:
+  title: 情報
+  data: データ
+  dataNote: 地震データは公開 Wolfx API から取得しています。気象庁と中国の地方・国家フィードを中継しています。
+  jma: 気象庁
+  privacy: プライバシー
+  privacyNote: アカウント不要、追跡なし。都市、設定、履歴はこの端末内に保存されます。
+  privacyPolicy: プライバシーポリシー
+  source: ソースコード

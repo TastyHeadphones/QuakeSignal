@@ -1,0 +1,256 @@
+meta:
+  language: zh
+
+section:
+  label: 栏目
+  home: 现在
+  reports: 地震报告
+  radar: 雷达
+  guide: 指南
+  settings: 设置
+
+tray:
+  open: 打开 QuakeSignal
+
+common:
+  back: 返回
+
+home:
+  status:
+    normal:
+      title: 附近一切平静
+      body: 预警范围内没有生效的预警。
+      badge: 正常
+    caution:
+      title: 附近近期有震动
+      body: 过去几小时内预警范围内报告了地震。
+      badge: 注意
+    alert:
+      title: 地震预警
+      body: 您所在地区有生效的地震预警，请立即保护自己。
+      badge: 预警
+    training:
+      title: 演练消息
+      body: 当前为演练消息，并非真实地震。
+      badge: 演练
+  noCity: 尚未选择城市
+  chooseCity: 选择城市
+  traceLabel: "过去 48 小时 %{count} 次地震"
+  trace48h: 过去 48 小时
+  lastNearby: "最近一次附近地震 %{time}"
+  activeWarning: 生效中的预警
+  latest: 最新报告
+  nearbyRecent: 附近近期地震
+  recent: 近期地震
+  loading: 正在加载地震报告…
+  failed: 无法获取地震报告
+  failedBody: 无法连接数据源。连接恢复后会继续接收实时预警。
+  quiet: 暂无报告。
+
+time:
+  now: 现在
+  justNow: 刚刚
+  minutesAgo: "%{count} 分钟前"
+  hoursAgo: "%{count} 小时前"
+
+unit:
+  km: "%{value} 公里"
+
+feed:
+  live: 实时
+  connecting: 连接中…
+  offline: 离线
+  retry: 重试
+  updated: "%{time} 更新"
+
+status:
+  preliminary: 初报
+  final: 终报
+  cancelled: 已取消
+  training: 演练
+
+kind:
+  eew: 地震预警
+  report: 地震报告
+
+source:
+  jma_eew: 日本气象厅 地震预警
+  sc_eew: 四川 地震预警
+  cenc_eew: 中国地震台网 地震预警
+  fj_eew: 福建 地震预警
+  cq_eew: 重庆 地震预警
+  jma_eqlist: 日本气象厅 地震报告
+  cenc_eqlist: 中国地震台网 地震报告
+
+compass:
+  "N": "北"
+  "NE": "东北"
+  "E": "东"
+  "SE": "东南"
+  "S": "南"
+  "SW": "西南"
+  "W": "西"
+  "NW": "西北"
+
+detail:
+  title: 地震
+  missing: 历史记录中已没有这次地震。
+  cancelledNote: 此预警已被发布方取消。
+  facts: 详情
+  magnitude: 震级
+  intensity: 最大烈度
+  depth: 深度
+  origin: 发震时间
+  reported: 发布时间
+  coordinates: 震中坐标
+  distance: 距离
+  source: 数据源
+  plotLabel: 震中相对您所在城市的位置
+  timeline: 更新记录
+  revision: "第 %{serial} 报"
+
+disclaimer:
+  short: 本应用不是官方预警服务，请以当地政府发布为准。
+  long: QuakeSignal 按原样转发公开的地震数据源。预警可能延迟、错误或缺失。本应用不是官方预警服务，请始终以当地政府和官方预警为准。
+
+reports:
+  kind: 类型
+  all: 全部
+  warnings: 预警
+  reports: 报告
+  magnitude: 震级
+  anyMagnitude: 不限
+  area: 范围
+  everywhere: 全部地区
+  nearby: 附近
+  emptyTitle: 没有符合条件的地震
+  emptyBody: 请调整筛选条件或下拉刷新。
+  count: "%{count} 条"
+
+radar:
+  around: "%{city} 周边"
+  region: 日本与中国
+  radiusNote: "虚线：%{radius} 预警范围"
+  noCity: 在设置中选择城市后，雷达将以该城市为中心。
+  label: "包含 %{count} 个震中的雷达"
+  inRadius: 预警范围内
+  none: 预警范围内没有地震。
+  legend:
+    minor: M4 以下
+    moderate: M4–5
+    strong: M5–6
+    severe: M6 及以上
+
+guide:
+  dropCover: 趴下、掩护、抓牢
+  dropCoverBody: 尽快趴低，在坚固物体下保护头颈，抓牢直到震动停止。
+  offline: 可离线使用
+  during: 地震发生时
+  afterTitle: 震动停止后
+  after:
+    item1: 确认自身与家人是否受伤
+    item2: 关闭燃气、电源，谨防余震
+    item3: 按指示有序疏散，勿乘电梯
+  kitTitle: "应急包清单 %{done}/%{total}"
+  kit:
+    water: 饮用水
+    firstAid: 急救包
+    flashlight: 手电筒 / 哨子
+    powerBank: 充电宝
+    documents: 证件副本
+  family:
+    title: 家庭报平安
+    add: 设置家庭报平安
+    addBody: 保存一位紧急联系人和集合地点。
+    explanation: 在本机本地保存一个紧急联系人，灾害发生时可以随时查看。此信息不会被发送到任何地方。
+    name: 姓名
+    phone: 电话号码
+    meetingPoint: 集合地点
+    meetingPointHint: 例如：车站旁的公园
+    call: "呼叫 %{name}"
+  steps: 应对要点
+  topic:
+    indoor:
+      title: 在室内
+      summary: 趴下、掩护、抓牢，远离窗户
+      step1: 在被晃倒之前尽快趴下
+      step2: 躲到坚固的桌子或书桌下方
+      step3: 抓牢家具，直到震动停止
+      step4: 远离窗户、镜子及可能坠落的物品
+    outdoor:
+      title: 在室外
+      summary: 远离建筑物、电线与广告牌
+      step1: 转移到远离建筑物和树木的开阔地带
+      step2: 留意坠落的电线、玻璃与广告牌
+      step3: 避开桥梁、高架桥与隧道
+    elevator:
+      title: 在电梯中
+      summary: 按下每层楼层按钮，尽快就近撤离
+      step1: 按下所有楼层的按钮
+      step2: 在电梯门打开的第一层立即出去
+      step3: 震动期间及刚结束时切勿使用电梯
+    car:
+      title: 在车内
+      summary: 缓慢靠边停车，避开桥梁与隧道
+      step1: 逐渐减速并靠边停车
+      step2: 避免在桥梁、高架桥或隧道内停车
+      step3: 留在车内直到震动停止，随后谨慎行驶
+
+settings:
+  location: 位置
+  locationNote: 城市只保存在本机，用于计算距离和筛选提醒。
+  city: 城市
+  chooseCity: 选择…
+  searchCity: 搜索城市
+  radius: 预警范围
+  alerts: 提醒
+  alertsNote: QuakeSignal 运行期间会根据实时数据源发出提醒。
+  permissionDenied: 系统设置中已关闭 QuakeSignal 的通知。
+  notifications: 通知
+  notificationsBody: 对符合条件的预警和报告发送通知。
+  minMagnitude: 最低震级
+  alarm: 警报声
+  alarmBody: 应用打开时，收到预警会播放警报声。
+  training: 演练消息
+  trainingBody: 包含数据源发布的演练消息。
+  testAlarm: 测试警报声
+  sources: 数据源
+  sourcesNote: 选择哪些数据源可以向您发送提醒。
+  display: 显示
+  appearance: 外观
+  system: 跟随系统
+  light: 浅色
+  dark: 深色
+  language: 语言
+  about: 关于
+  aboutRow: 关于 QuakeSignal
+  clearHistory: 清除历史记录
+  version: "版本 %{version}"
+
+notify:
+  cancelled: 预警已取消
+  final: 地震预警（终报）
+  training: 演练预警
+  updated: 地震预警（更新）
+  warning: 地震预警
+  report: 地震报告
+
+emergency:
+  title: 地震预警
+  trainingTitle: 演练预警
+  action: 趴下、掩护、抓牢
+  arrival: "约 %{seconds} 秒后可能感到震动"
+  arrived: 震动可能已经到达
+  disclaimer: 仅为估算，到达时间可能有误。
+  dismiss: 关闭
+  details: 详情
+
+about:
+  title: 关于
+  data: 数据
+  dataNote: 地震数据来自公开的 Wolfx API，它转发日本气象厅以及中国各省和国家级数据源。
+  jma: 日本气象厅
+  privacy: 隐私
+  privacyNote: 无需账号，不做追踪。城市、设置和历史记录都保存在本机。
+  privacyPolicy: 隐私政策
+  source: 源代码

@@ -58,10 +58,10 @@ the protected workflow on protected `main` with
 Worker, set its bare `https://*.workers.dev` URL and rerun with
 `verify_staging_apns=true` for the APNs-name/readiness and remote-smoke phase.
 
-For the device under test, copy
-[`ios/QuakeSignal/Supporting/Debug.local.xcconfig.example`](../ios/QuakeSignal/Supporting/Debug.local.xcconfig.example)
-to the ignored `Debug.local.xcconfig` and set only the resulting staging
-`https://*.workers.dev` URL. Leave the checked-in fail-closed
+For the device under test, point a development client build at only the
+resulting staging `https://*.workers.dev` URL. (The SwiftUI client that
+registered with this relay was replaced by the nsh app in `app/`, which does
+not register for push yet.) Leave the checked-in fail-closed
 `https://quakesignal-staging.invalid` default in place for everyone else.
 Build a development-signed Debug app on physical hardware, opt in to
 notifications, register, refresh the token, remove the registration with both
@@ -180,9 +180,8 @@ release evidence; repeat the production proof against
    submission. Keep the app unlisted while the proof is performed.
 
    Then test on physical iOS hardware and TestFlight; Simulator-only validation
-   is insufficient. Follow the exact
-   [`iOS TestFlight physical-device runbook`](IOS_TESTFLIGHT_PHYSICAL_QA.md)
-   for token ownership, token-bound and empty-body key-owned unsubscription,
+   is insufficient. Follow the iOS TestFlight physical-device runbook (removed
+   with the SwiftUI client; see this file's Git history) for token ownership, token-bound and empty-body key-owned unsubscription,
    reinstall/key-rotation recovery, and the reviewed training-push controls.
    It also prevents a foreground-only test from being misrecorded as proof of
    background/terminated delivery or a fresh-key rebind. Only after that

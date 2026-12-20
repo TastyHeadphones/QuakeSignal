@@ -7,43 +7,13 @@ on:
       - "codex/**"
     paths:
       - "backend/cloudflare/**"
+      - "backend/src/**"
       - ".github/workflows/cloudflare.yml"
-      - ".github/workflows/ios.yml"
-      - ".github/workflows/apple-platforms.yml"
-      - ".github/scripts/verify-ios-release-contract.mjs"
-      - ".github/scripts/verify-ios-release-contract.test.mjs"
-      - ".github/scripts/test_xcode_cloud_release_guard.py"
-      - "ios/ci_scripts/**"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/AppStore/ExportOptions.plist"
   pull_request:
     paths:
       - "backend/cloudflare/**"
+      - "backend/src/**"
       - ".github/workflows/cloudflare.yml"
-      - ".github/workflows/ios.yml"
-      - ".github/workflows/apple-platforms.yml"
-      - ".github/scripts/verify-ios-release-contract.mjs"
-      - ".github/scripts/verify-ios-release-contract.test.mjs"
-      - ".github/scripts/test_xcode_cloud_release_guard.py"
-      - "ios/ci_scripts/**"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/AppStore/ExportOptions.plist"
   workflow_dispatch:
     inputs:
       deploy_production:
@@ -79,9 +49,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/cloudflare/package-lock.json
-
-      - name: Verify iOS and Worker release contract
-        run: node .github/scripts/verify-ios-release-contract.mjs
 
       - name: Install Worker dependencies
         working-directory: backend/cloudflare
@@ -202,10 +169,8 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Reverify immutable release source after dependency install
-        id: release-contract
         run: |
           set -euo pipefail
-          node .github/scripts/verify-ios-release-contract.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
 
       - name: Validate protected Cloudflare configuration
@@ -279,6 +244,7 @@ jobs:
           # to promote the bounded HTTP alternate transport. This script still
           # fails closed for missing APNs or any stale source.
           node scripts/wait-for-worker-readiness.mjs "$WORKER_URL"
-          node scripts/smoke-test.mjs "$WORKER_URL" \
-            --expected-app-attest-policy-fingerprint "${{ steps.release-contract.outputs.app_attest_policy_fingerprint }}" \
-            --required-app-attest-bundle-version "${{ steps.release-contract.outputs.build_number }}"
+          # The App Attest policy fingerprint and build-membership assertions
+          # came from the SwiftUI iOS release contract, which was removed with
+          # that client. The smoke test still checks the service metadata.
+          node scripts/smoke-test.mjs "$WORKER_URL"

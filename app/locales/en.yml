@@ -1,0 +1,256 @@
+meta:
+  language: en
+
+section:
+  label: Sections
+  home: Now
+  reports: Reports
+  radar: Radar
+  guide: Guide
+  settings: Settings
+
+tray:
+  open: Open QuakeSignal
+
+common:
+  back: Back
+
+home:
+  status:
+    normal:
+      title: All quiet nearby
+      body: No active warning inside your alert radius.
+      badge: Normal
+    caution:
+      title: Recent shaking nearby
+      body: A quake was reported inside your radius in the last hours.
+      badge: Caution
+    alert:
+      title: Earthquake warning
+      body: An active early warning covers your area. Protect yourself now.
+      badge: Alert
+    training:
+      title: Training message
+      body: A drill message is active. No real earthquake.
+      badge: Training
+  noCity: No city chosen
+  chooseCity: Choose your city
+  traceLabel: "%{count} quakes in the last 48 hours"
+  trace48h: Last 48 hours
+  lastNearby: "Last nearby quake %{time}"
+  activeWarning: Active warning
+  latest: Latest report
+  nearbyRecent: Recent nearby
+  recent: Recent
+  loading: Loading reports…
+  failed: Reports unavailable
+  failedBody: The feed could not be reached. Live warnings resume when the connection returns.
+  quiet: Nothing reported yet.
+
+time:
+  now: now
+  justNow: just now
+  minutesAgo: "%{count} min ago"
+  hoursAgo: "%{count} h ago"
+
+unit:
+  km: "%{value} km"
+
+feed:
+  live: Live
+  connecting: Connecting…
+  offline: Offline
+  retry: Retry
+  updated: "Updated %{time}"
+
+status:
+  preliminary: Preliminary
+  final: Final
+  cancelled: Cancelled
+  training: Training
+
+kind:
+  eew: Early warning
+  report: Report
+
+source:
+  jma_eew: JMA early warning
+  sc_eew: Sichuan early warning
+  cenc_eew: CENC early warning
+  fj_eew: Fujian early warning
+  cq_eew: Chongqing early warning
+  jma_eqlist: JMA reports
+  cenc_eqlist: CENC reports
+
+compass:
+  "N": "N"
+  "NE": "NE"
+  "E": "E"
+  "SE": "SE"
+  "S": "S"
+  "SW": "SW"
+  "W": "W"
+  "NW": "NW"
+
+detail:
+  title: Earthquake
+  missing: This event is no longer in the history.
+  cancelledNote: This warning was cancelled by its source.
+  facts: Details
+  magnitude: Magnitude
+  intensity: Max intensity
+  depth: Depth
+  origin: Origin time
+  reported: Reported
+  coordinates: Coordinates
+  distance: Distance
+  source: Source
+  plotLabel: Epicenter relative to your city
+  timeline: Revisions
+  revision: "Revision %{serial}"
+
+disclaimer:
+  short: Not an official warning service. Follow your local authorities.
+  long: QuakeSignal relays public earthquake feeds as they arrive. Warnings can be late, wrong or missing. It is not an official warning service; always follow your local authorities and official alerts.
+
+reports:
+  kind: Type
+  all: All
+  warnings: Warnings
+  reports: Reports
+  magnitude: Magnitude
+  anyMagnitude: Any
+  area: Area
+  everywhere: Everywhere
+  nearby: Nearby
+  emptyTitle: No matching quakes
+  emptyBody: Change the filters or pull to refresh.
+  count: "%{count} events"
+
+radar:
+  around: "Around %{city}"
+  region: Japan and China
+  radiusNote: "Dashed ring: your %{radius} alert radius"
+  noCity: Choose a city in Settings to center the radar on it.
+  label: "Radar with %{count} epicenters"
+  inRadius: Inside your radius
+  none: No quakes inside your radius.
+  legend:
+    minor: Below M4
+    moderate: M4–5
+    strong: M5–6
+    severe: M6 and above
+
+guide:
+  dropCover: Drop, cover, hold on
+  dropCoverBody: Get low, protect your head and neck under something sturdy, and hold on until the shaking stops.
+  offline: Works offline
+  during: During a quake
+  afterTitle: When the shaking stops
+  after:
+    item1: Check yourself and others for injuries
+    item2: Turn off gas and power, and expect aftershocks
+    item3: Evacuate calmly when told to; do not use elevators
+  kitTitle: "Emergency kit %{done}/%{total}"
+  kit:
+    water: Drinking water
+    firstAid: First-aid kit
+    flashlight: Flashlight and whistle
+    powerBank: Power bank
+    documents: Copies of ID documents
+  family:
+    title: Family check-in
+    add: Set up family check-in
+    addBody: Save one emergency contact and a meeting point.
+    explanation: The contact is stored only on this device so you can reach it quickly in a disaster. It is never sent anywhere.
+    name: Name
+    phone: Phone number
+    meetingPoint: Meeting point
+    meetingPointHint: e.g. the park by the station
+    call: "Call %{name}"
+  steps: What to do
+  topic:
+    indoor:
+      title: Indoors
+      summary: Drop, cover, hold on, away from windows
+      step1: Drop down before the shaking knocks you over
+      step2: Take cover under a sturdy desk or table
+      step3: Hold on to it until the shaking stops
+      step4: Stay away from windows, mirrors and things that can fall
+    outdoor:
+      title: Outdoors
+      summary: Move away from buildings, power lines and signs
+      step1: Move to an open area away from buildings and trees
+      step2: Watch for falling power lines, glass and signs
+      step3: Avoid bridges, overpasses and tunnels
+    elevator:
+      title: In an elevator
+      summary: Press every floor button and get out as soon as you can
+      step1: Press the buttons for every floor
+      step2: Get out at the first floor where the doors open
+      step3: Do not use elevators during or right after shaking
+    car:
+      title: Driving
+      summary: Pull over slowly, away from bridges and tunnels
+      step1: Slow down gradually and pull over
+      step2: Do not stop on bridges, overpasses or in tunnels
+      step3: Stay in the car until the shaking stops, then drive carefully
+
+settings:
+  location: Location
+  locationNote: Your city stays on this device. It is used to measure distance and filter alerts.
+  city: City
+  chooseCity: Choose…
+  searchCity: Search cities
+  radius: Alert radius
+  alerts: Alerts
+  alertsNote: Alerts come from the live feeds while QuakeSignal is running.
+  permissionDenied: Notifications are turned off for QuakeSignal in system settings.
+  notifications: Notifications
+  notificationsBody: Show a notification for warnings and reports that match.
+  minMagnitude: Minimum magnitude
+  alarm: Alarm sound
+  alarmBody: Play the alarm for warnings while the app is open.
+  training: Training messages
+  trainingBody: Include drill messages from the sources.
+  testAlarm: Test alarm
+  sources: Sources
+  sourcesNote: Choose which feeds can alert you.
+  display: Display
+  appearance: Appearance
+  system: System
+  light: Light
+  dark: Dark
+  language: Language
+  about: About
+  aboutRow: About QuakeSignal
+  clearHistory: Clear history
+  version: "Version %{version}"
+
+notify:
+  cancelled: Warning cancelled
+  final: Final warning
+  training: Training warning
+  updated: Warning updated
+  warning: Earthquake warning
+  report: Earthquake report
+
+emergency:
+  title: Earthquake warning
+  trainingTitle: Training warning
+  action: Drop, cover, hold on
+  arrival: "Shaking may arrive in about %{seconds} s"
+  arrived: Shaking may already have arrived
+  disclaimer: Estimate only. Arrival times can be wrong.
+  dismiss: Dismiss
+  details: Details
+
+about:
+  title: About
+  data: Data
+  dataNote: Earthquake data comes from the public Wolfx API, which relays the Japan Meteorological Agency and Chinese provincial and national feeds.
+  jma: Japan Meteorological Agency
+  privacy: Privacy
+  privacyNote: No account, no tracking. Your city, settings and history stay on this device.
+  privacyPolicy: Privacy policy
+  source: Source code

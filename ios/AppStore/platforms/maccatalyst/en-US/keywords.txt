@@ -1,1 +1,0 @@
-earthquake,JMA,preparedness,safety,map,alerts,reports,emergency

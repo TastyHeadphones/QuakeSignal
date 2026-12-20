@@ -8,99 +8,15 @@ on:
     paths:
       - ".github/workflows/**"
       - ".github/scripts/**"
-      - "packaging/homebrew-tap/**"
-      - "desktop/src-tauri/src/lib.rs"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/QuakeSignal/App/PlatformCapabilities.swift"
-      - "ios/QuakeSignal/Features/Onboarding/OnboardingView.swift"
-      - "ios/QuakeSignal/Features/Root/RootView.swift"
-      - "ios/QuakeSignal/Features/Settings/SettingsView.swift"
-      - "ios/QuakeSignal/Resources/PrivacyInfo.xcprivacy"
-      - "ios/QuakeSignal/Resources/**/Localizable.strings"
-      - "ios/QuakeSignalShared/**"
-      - "ios/QuakeSignalTests/**"
-      - "ios/QuakeSignalTV/**"
-      - "ios/QuakeSignalTVTests/**"
-      - "ios/QuakeSignalVision/Resources/PrivacyInfo.xcprivacy"
-      - "ios/QuakeSignalWatch/**"
-      - "ios/AppStore/**"
-      - "ios/AppStore/platforms/**/screenshot-manifest-*.json"
-      - "ios/AppStore/ExportOptions.plist"
-      - "ios/ci_scripts/**"
-      - "ios/ScreenshotAutomation/**"
-      - "backend/cloudflare/wrangler.jsonc"
-      - "backend/cloudflare/package.json"
-      - "backend/cloudflare/package-lock.json"
-      - "backend/cloudflare/staging/wrangler.staging.template.json"
-      - "backend/cloudflare/scripts/legal-page-contract.mjs"
-      - "backend/cloudflare/scripts/render-staging-config.mjs"
-      - "backend/cloudflare/scripts/smoke-test.mjs"
-      - "backend/cloudflare/scripts/smoke-test-policy.mjs"
-      - "backend/cloudflare/scripts/smoke-test.test.mjs"
-      - "backend/cloudflare/scripts/verify-apns-worker-secrets.mjs"
-      - "backend/cloudflare/scripts/verify-production-gates.mjs"
-      - "backend/cloudflare/scripts/wait-for-worker-readiness.mjs"
-      - "backend/cloudflare/scripts/wait-for-worker-readiness.test.mjs"
-      - "backend/cloudflare/scripts/dispose-historical-apns-environment-incidents.mjs"
-      - "backend/cloudflare/scripts/dispose-historical-apns-environment-incidents.test.mjs"
   pull_request:
     paths:
       - ".github/workflows/**"
       - ".github/scripts/**"
-      - "packaging/homebrew-tap/**"
-      - "desktop/src-tauri/src/lib.rs"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/QuakeSignal/App/PlatformCapabilities.swift"
-      - "ios/QuakeSignal/Features/Onboarding/OnboardingView.swift"
-      - "ios/QuakeSignal/Features/Root/RootView.swift"
-      - "ios/QuakeSignal/Features/Settings/SettingsView.swift"
-      - "ios/QuakeSignal/Resources/PrivacyInfo.xcprivacy"
-      - "ios/QuakeSignal/Resources/**/Localizable.strings"
-      - "ios/QuakeSignalShared/**"
-      - "ios/QuakeSignalTests/**"
-      - "ios/QuakeSignalTV/**"
-      - "ios/QuakeSignalTVTests/**"
-      - "ios/QuakeSignalVision/Resources/PrivacyInfo.xcprivacy"
-      - "ios/QuakeSignalWatch/**"
-      - "ios/AppStore/**"
-      - "ios/AppStore/platforms/**/screenshot-manifest-*.json"
-      - "ios/AppStore/ExportOptions.plist"
-      - "ios/ci_scripts/**"
-      - "ios/ScreenshotAutomation/**"
-      - "backend/cloudflare/wrangler.jsonc"
-      - "backend/cloudflare/package.json"
-      - "backend/cloudflare/package-lock.json"
-      - "backend/cloudflare/staging/wrangler.staging.template.json"
-      - "backend/cloudflare/scripts/legal-page-contract.mjs"
-      - "backend/cloudflare/scripts/render-staging-config.mjs"
-      - "backend/cloudflare/scripts/smoke-test.mjs"
-      - "backend/cloudflare/scripts/smoke-test-policy.mjs"
-      - "backend/cloudflare/scripts/smoke-test.test.mjs"
-      - "backend/cloudflare/scripts/verify-apns-worker-secrets.mjs"
-      - "backend/cloudflare/scripts/verify-production-gates.mjs"
-      - "backend/cloudflare/scripts/wait-for-worker-readiness.mjs"
-      - "backend/cloudflare/scripts/wait-for-worker-readiness.test.mjs"
-      - "backend/cloudflare/scripts/dispose-historical-apns-environment-incidents.mjs"
-      - "backend/cloudflare/scripts/dispose-historical-apns-environment-incidents.test.mjs"
   workflow_dispatch:
+
+concurrency:
+  group: workflow-lint-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -108,25 +24,13 @@ permissions:
 jobs:
   actionlint:
     name: Validate GitHub Actions workflows
-    # The reviewed screenshot contract includes AppKit, CoreGraphics, and
-    # ScreenCaptureKit Swift helpers. Keep this job on an Xcode-bearing host so
-    # normal push/PR validation executes those native checks rather than merely
-    # finding their command strings.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Historical screenshot locks verify commit existence and ancestry.
-          fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
-        with:
-          node-version: 22
-
-      # The installed tools on GitHub-hosted macOS images can change. Pin both
-      # the setup action and toolchain so actionlint has a reproducible Go host.
+      # The installed tools on GitHub-hosted images can change. Pin both the
+      # setup action and toolchain so actionlint has a reproducible Go host.
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
@@ -144,8 +48,27 @@ jobs:
       - name: Reject forbidden monitor GitHub secret names
         run: |
           set -euo pipefail
-          if rg -n '\$\{\{\s*secrets\.GITHUB_' .github/workflows/terminal-dlq-monitor.yml; then
+          if grep -nE '\$\{\{[[:space:]]*secrets\.GITHUB_' .github/workflows/terminal-dlq-monitor.yml; then
             echo "::error::GitHub does not permit custom secret names beginning with GITHUB_"
+            exit 1
+          fi
+
+      - name: Reject self-hosted runners
+        run: |
+          set -euo pipefail
+          if grep -nE 'runs-on:.*self-hosted' .github/workflows/*.yml; then
+            echo "::error::Project workflows must use GitHub-hosted runners only"
+            exit 1
+          fi
+
+      - name: Require actions pinned to a commit
+        run: |
+          set -euo pipefail
+          # Every external action must be pinned to a full commit SHA.
+          unpinned="$(grep -nE '^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[^./]' .github/workflows/*.yml | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)"
+          if [ -n "$unpinned" ]; then
+            echo "$unpinned"
+            echo "::error::Pin every action to a full commit SHA with a version comment"
             exit 1
           fi
 
@@ -158,157 +81,3 @@ jobs:
           bash -n .github/scripts/test-open-or-update-terminal-dlq-recovery-issue.sh
           bash .github/scripts/test-check-terminal-dlq-fallback.sh
           bash .github/scripts/test-open-or-update-terminal-dlq-recovery-issue.sh
-
-      - name: Test Homebrew cask renderer
-        run: |
-          set -euo pipefail
-          ruby .github/scripts/test-render-homebrew-cask.rb
-
-      - name: Test App Store asset release gates
-        run: |
-          set -euo pipefail
-          ruby .github/scripts/verify-store-assets.test.rb
-
-      - name: Test credential-free Apple screenshot harness
-        env:
-          QUAKESIGNAL_TEST_TEMP_ROOT: ${{ runner.temp }}
-          RUNNER_TEMP: ${{ runner.temp }}
-          TMPDIR: ${{ runner.temp }}
-        run: |
-          set -euo pipefail
-          bash -n ios/ScreenshotAutomation/capture-ios-screenshot.sh
-          bash -n ios/ScreenshotAutomation/capture-ios-screenshot-set.sh
-          bash -n ios/ScreenshotAutomation/ios-screenshot-capture-interface.test.sh
-          bash -n ios/ScreenshotAutomation/ios-screenshot-content-validator.test.sh
-          bash -n ios/ScreenshotAutomation/screenshot-process-guard.sh
-          bash -n ios/ScreenshotAutomation/screenshot-process-guard.test.sh
-          bash -n ios/ScreenshotAutomation/capture-maccatalyst-screenshot.sh
-          bash -n ios/ScreenshotAutomation/capture-maccatalyst-screenshot-set.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-capture-interface.test.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-capture-retry-policy.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-capture-retry-policy.test.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-content-validator.test.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-process-guard.sh
-          bash -n ios/ScreenshotAutomation/maccatalyst-process-guard.test.sh
-          bash -n ios/ScreenshotAutomation/capture-platform-screenshot.sh
-          bash -n ios/ScreenshotAutomation/capture-platform-screenshot-set.sh
-          bash -n ios/ScreenshotAutomation/capture-platform-screenshot-interface.test.sh
-          bash -n ios/ScreenshotAutomation/watch-capture-guard.sh
-          bash -n ios/ScreenshotAutomation/watch-capture-guard.test.sh
-          bash -n ios/ScreenshotAutomation/vision-map-capture-guard.sh
-          bash -n ios/ScreenshotAutomation/vision-map-capture-guard.test.sh
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-ios-screenshot-provenance.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-ios-screenshot-provenance.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-build-binding.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-build-binding.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-plan.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-plan.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-simulator-lease.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-simulator-lease.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-swift-inputs.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/ios-screenshot-swift-inputs.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/parse-ios-screenshot-build-settings.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/parse-ios-screenshot-build-settings.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/prepare-ios-screenshot-build-source.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/prepare-ios-screenshot-build-source.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/resolve-ios-screenshot-simulator.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/resolve-ios-screenshot-simulator.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/safe-zip-tree.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/safe-zip-tree.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/screenshot-test-temp-root.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/seal-screenshot-capture-package.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/seal-screenshot-capture-package.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/platform-screenshot-plan.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/platform-screenshot-plan.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/maccatalyst-screenshot-plan.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/maccatalyst-screenshot-plan.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-maccatalyst-screenshot-provenance.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-maccatalyst-screenshot-provenance.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-platform-screenshot-provenance.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/assemble-platform-screenshot-provenance.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/validate-watch-foreground-badge.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/validate-watch-foreground-badge.test.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/validate-vision-map-content.rb
-          /usr/bin/ruby -c ios/ScreenshotAutomation/validate-vision-map-content.test.rb
-          /usr/bin/ruby -c .github/scripts/assemble-apple-screenshot-release-set.rb
-          /usr/bin/ruby -c .github/scripts/assemble-apple-screenshot-release-set.test.rb
-          /usr/bin/ruby -c .github/scripts/verify-apple-screenshot-release-set.rb
-          /usr/bin/ruby -c .github/scripts/verify-apple-screenshot-release-set.test.rb
-          /usr/bin/ruby -c .github/scripts/verify-native-apple-screenshot-candidates.rb
-          /usr/bin/ruby -c .github/scripts/verify-native-apple-screenshot-candidates.test.rb
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/maccatalyst-capture-window.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/maccatalyst-content-validator-fixture.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/maccatalyst-flatten-png.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/maccatalyst-validate-content.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/maccatalyst-window-evidence.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/ios-screenshot-content-validator.swift
-          xcrun swiftc -typecheck ios/ScreenshotAutomation/ios-screenshot-content-validator-fixture.swift
-          /usr/bin/ruby ios/ScreenshotAutomation/ios-screenshot-plan.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/ios-screenshot-simulator-lease.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/ios-screenshot-swift-inputs.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/ios-screenshot-build-binding.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/parse-ios-screenshot-build-settings.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/prepare-ios-screenshot-build-source.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/resolve-ios-screenshot-simulator.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/safe-zip-tree.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/seal-screenshot-capture-package.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/assemble-ios-screenshot-provenance.test.rb
-          bash ios/ScreenshotAutomation/ios-screenshot-capture-interface.test.sh
-          bash ios/ScreenshotAutomation/ios-screenshot-content-validator.test.sh
-          bash ios/ScreenshotAutomation/screenshot-process-guard.test.sh
-          /usr/bin/ruby ios/ScreenshotAutomation/maccatalyst-screenshot-plan.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/assemble-maccatalyst-screenshot-provenance.test.rb
-          bash ios/ScreenshotAutomation/maccatalyst-capture-interface.test.sh
-          bash ios/ScreenshotAutomation/maccatalyst-capture-retry-policy.test.sh
-          bash ios/ScreenshotAutomation/maccatalyst-content-validator.test.sh
-          bash ios/ScreenshotAutomation/maccatalyst-process-guard.test.sh
-          /usr/bin/ruby ios/ScreenshotAutomation/platform-screenshot-plan.test.rb
-          /usr/bin/ruby ios/ScreenshotAutomation/assemble-platform-screenshot-provenance.test.rb
-          bash ios/ScreenshotAutomation/capture-platform-screenshot-interface.test.sh
-          bash ios/ScreenshotAutomation/watch-capture-guard.test.sh
-          /usr/bin/ruby ios/ScreenshotAutomation/validate-watch-foreground-badge.test.rb
-          bash ios/ScreenshotAutomation/vision-map-capture-guard.test.sh
-          /usr/bin/ruby ios/ScreenshotAutomation/validate-vision-map-content.test.rb
-          /usr/bin/ruby .github/scripts/assemble-apple-screenshot-release-set.test.rb
-          /usr/bin/ruby .github/scripts/verify-apple-screenshot-release-set.test.rb
-          /usr/bin/ruby .github/scripts/verify-apple-screenshot-release-set.rb
-
-      - name: Test foreground Apple TV emergency policy
-        run: |
-          set -euo pipefail
-          xcrun swiftc \
-            ios/QuakeSignalTV/TVEmergencyPresentationPolicy.swift \
-            ios/QuakeSignalTVTests/TVEmergencyPresentationPolicyStandaloneTests.swift \
-            -o "$RUNNER_TEMP/tvos-emergency-policy-tests"
-          "$RUNNER_TEMP/tvos-emergency-policy-tests"
-          xcrun swiftc \
-            ios/QuakeSignalShared/AlertSoundPreference.swift \
-            ios/QuakeSignalTV/TVAlertPreferences.swift \
-            ios/QuakeSignalTVTests/TVAlertAudioPolicyStandaloneTests.swift \
-            -o "$RUNNER_TEMP/tvos-alert-audio-policy-tests"
-          "$RUNNER_TEMP/tvos-alert-audio-policy-tests"
-          /usr/bin/ruby -c ios/QuakeSignalTVTests/tvos-emergency-interface.test.rb
-          /usr/bin/ruby ios/QuakeSignalTVTests/tvos-emergency-interface.test.rb
-
-      - name: Test iOS release contract
-        run: |
-          set -euo pipefail
-          bash -n ios/ci_scripts/ci_post_clone.sh \
-            ios/ci_scripts/ci_pre_xcodebuild.sh \
-            ios/ci_scripts/ci_post_xcodebuild.sh \
-            ios/ci_scripts/verify-signed-apple-artifacts.sh \
-            .github/scripts/verify-signed-apple-artifacts.test.sh
-          node --test .github/scripts/verify-ios-release-contract.test.mjs
-          node --test .github/scripts/release-app-store-if-approved.test.mjs
-          PYTHONDONTWRITEBYTECODE=1 python3 .github/scripts/test_xcode_cloud_release_guard.py
-          node .github/scripts/verify-ios-release-contract.mjs
-          .github/scripts/verify-signed-apple-artifacts.test.sh
-          node --test backend/cloudflare/scripts/smoke-test.test.mjs \
-            backend/cloudflare/scripts/wait-for-worker-readiness.test.mjs
-          node --test backend/cloudflare/scripts/dispose-historical-apns-environment-incidents.test.mjs
-
-      - name: Test desktop and Homebrew release contract
-        run: |
-          set -euo pipefail
-          node --test .github/scripts/verify-desktop-release-contract.test.mjs
-          node .github/scripts/verify-desktop-release-contract.mjs

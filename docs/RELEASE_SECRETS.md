@@ -1,134 +1,20 @@
 # Release secrets and protected environments
 
-QuakeSignal's release workflows intentionally contain no certificates, private
-keys, APNs tokens, or Cloudflare credentials. Add the following values as
-**environment-scoped GitHub secrets**, never as repository files, Actions
-variables, source code, issues, or pull-request comments.
+QuakeSignal's workflows intentionally contain no private keys, APNs tokens, or
+Cloudflare credentials. Add the following values as **environment-scoped
+GitHub secrets**, never as repository files, Actions variables, source code,
+issues, or pull-request comments.
 
-Create the nine primary GitHub Environments below (plus the separately named
-staging mirror for the Cron monitor when rehearsing escalation), restrict them
-to their intended release or monitoring scope, and require approval before use **except** the
+The client app (`app/`) is built and packaged unsigned by
+[`app.yml`](../.github/workflows/app.yml) and needs no secrets. The
+environments below belong to the Cloudflare relay and its monitors. Restrict
+each to its intended scope and require approval before use **except** the
 dedicated read-only `cloudflare-terminal-dlq-monitor` Environment described
-below. Configure a protected `main` rule and a protected `v*` tag rule: the
-workflows use `github.ref_protected` and will intentionally skip production
-lanes until those controls exist. Allow the matching protected branch/tag to
-deploy to each environment. The workflows fail with a named missing-value
-error until their secrets are present. The required Apple, Cloudflare, APNs,
-DNS, and notarization credentials are external prerequisites; none is
-represented in this repository.
-
-## `ios-app-store-release`
-
-Require at least one reviewer and enable **Prevent self-review**. For the hosted
-screenshot finalizer, the approving account must be different from the dispatch
-actor and the three reviewer inputs must be that approved account's exact GitHub
-login. The job uses its read-only Actions token to query the canonical run's
-environment review history and fails closed when this machine binding is absent.
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `IOS_APP_STORE_CERTIFICATE` | Secret | Base64-encoded Apple Distribution `.p12` for `com.quakesignal.app` |
-| `IOS_APP_STORE_CERTIFICATE_PASSWORD` | Secret | Password used when exporting that `.p12` |
-| `IOS_APP_STORE_PROVISIONING_PROFILE` | Secret | Base64-encoded App Store provisioning profile with production Push Notifications, Time Sensitive Notifications, and App Attest support |
-| `IOS_APP_STORE_PROFILE_NAME` | Environment variable | `QuakeSignal App Store Release` |
-| `WATCHOS_APP_STORE_PROVISIONING_PROFILE` | Secret | Base64-encoded App Store profile for `com.quakesignal.app.watchkitapp` |
-| `WATCHOS_APP_STORE_PROFILE_NAME` | Environment variable | `QuakeSignal Watch App Store Release` |
-| `TVOS_APP_STORE_PROVISIONING_PROFILE` | Secret | Base64-encoded tvOS App Store profile for `com.quakesignal.app` |
-| `TVOS_APP_STORE_PROFILE_NAME` | Environment variable | `QuakeSignal tvOS App Store Release` |
-| `VISIONOS_APP_STORE_PROVISIONING_PROFILE` | Secret | Base64-encoded visionOS App Store profile for `com.quakesignal.app` |
-| `VISIONOS_APP_STORE_PROFILE_NAME` | Environment variable | `QuakeSignal visionOS App Store Release` |
-| `MACCATALYST_APP_STORE_PROVISIONING_PROFILE` | Secret | Base64-encoded Mac App Store provisioning profile for the Catalyst `com.quakesignal.app` |
-| `MACCATALYST_APP_STORE_PROFILE_NAME` | Environment variable | `QuakeSignal Mac Catalyst App Store Release` |
-| `MACCATALYST_APP_STORE_INSTALLER_CERTIFICATE` | Secret | Base64-encoded Mac Installer Distribution `.p12` used only to sign the exported App Store `.pkg` |
-| `MACCATALYST_APP_STORE_INSTALLER_CERTIFICATE_PASSWORD` | Secret | Password used when exporting the Mac Installer Distribution `.p12` |
-| `MACCATALYST_APP_STORE_INSTALLER_IDENTITY` | Environment variable | Expected `Mac Installer Distribution: … (5TT564H883)` or legacy `3rd Party Mac Developer Installer: … (5TT564H883)` package identity |
-| `APP_STORE_CONNECT_API_KEY` | Secret | Team App Store Connect API private `.p8` used to upload builds |
-| `APP_STORE_CONNECT_API_KEY_ID` | Environment variable | App Store Connect API key ID for build upload |
-| `APP_STORE_CONNECT_API_ISSUER` | Environment variable | App Store Connect API issuer UUID for build upload |
-| `CLOUDFLARE_WORKER_URL` | Environment variable | Exactly `https://quakesignal-api.hopeso.workers.dev`; the Release archive verifies this user-approved public Workers.dev production origin |
-
-The Account Holder must first enable App Store Connect API access. Use a
-least-privilege team key. The workflows only upload when a trusted maintainer
-starts **iOS** or **Native Apple platform release → Run workflow** with
-`upload_to_testflight` enabled and the exact lowercase protected-main
-`source_commit`. The job checks out that commit without persisted credentials
-and requires it to equal the dispatch head before exposing any signing secret.
-The Catalyst lane requires both the Apple Distribution application identity and
-the separate password-protected Mac Installer Distribution identity. Because
-this repository is public, the verified iOS, tvOS, and
-visionOS `.ipa` files and Catalyst `.pkg` are never retained as GitHub Actions
-artifacts. Each workflow retains only a small 30-day JSON attestation binding
-the canonical workflow run/head SHA to the artifact kind and SHA-256 digest and, only with
-explicit upload consent, rehashes and sends that same verified binary directly
-to App Store Connect. An archive-only run retains its log and attestation, not
-the signed release binary, and is not eligible for final screenshot approval.
-
-The five named profiles above exist in the Apple Developer portal as of
-2026-08-22 and expire on 2027-08-12. The Watch, tvOS, visionOS, and Catalyst
-profiles were generated and downloaded during the release audit. Their portal
-existence is not evidence that the protected GitHub environment contains the
-matching base64 values; the signed workflows remain the fail-closed proof of
-that configuration.
-
-## `macos-direct-release`
-
-The exact macOS direct-download and notarization secrets are in
-[`SIGNING.md`](SIGNING.md#direct-download-and-homebrew). This lane needs a
-Developer ID Application certificate plus an App Store Connect API key that is
-authorized for notarization. It signs, notarizes, and staples the downloadable
-DMG before a Homebrew cask may point at it.
-
-## `homebrew-tap-release`
-
-This protected environment mirrors only a release that has already passed the
-notarized direct macOS lane into the public `TastyHeadphones/homebrew-tap`
-repository. Create that public repository first; the workflow refuses to
-create it, refuses `v0.1.0`, and verifies the published universal DMG,
-`SHA256SUMS.txt`, Developer ID signature, notarization ticket, Gatekeeper
-assessment, and the cask's Homebrew audit before it can push.
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `HOMEBREW_TAP_TOKEN` | Secret | Fine-grained token restricted to **Contents: Read and write** on `TastyHeadphones/homebrew-tap` only. It is exposed only to the final validated push step. |
-
-Run **Publish Homebrew cask → Run workflow** from protected `main`, enter the
-numeric version from the already-published protected tag, and explicitly set
-`publish_to_tap=true`. The tag's `desktop-release.yml` run must already have
-published `QuakeSignal_<version>_universal.dmg` and `SHA256SUMS.txt`; this is
-not a build, notarization, or bypass lane.
-
-## `macos-app-store-release`
-
-The exact Mac App Store credentials are in
-[`SIGNING.md`](SIGNING.md#mac-app-store). This lane needs distinct Apple
-Distribution and Mac Installer Distribution certificates plus the sandboxed
-Mac App Store provisioning profile. To validate and upload a package, it also
-needs the `MACOS_APP_STORE_CONNECT_API_KEY` secret (the team API private `.p8`
-contents) and `MACOS_APP_STORE_CONNECT_API_KEY_ID` plus
-`MACOS_APP_STORE_CONNECT_API_ISSUER` protected environment variables. The
-workflow only uploads when a trusted maintainer starts **Desktop release → Run
-workflow** with `upload_macos_to_app_store_connect` enabled. Its signed `.pkg`
-is never retained as a GitHub Actions artifact or public GitHub Release asset.
-Build-only runs retain hash and verification-log evidence only and delete the
-package. Signed-build visual approval remains blocked until a release owner
-approves a separate private handoff mechanism for this dormant lane.
-
-## `microsoft-store-release`
-
-The existing Windows lane is not part of the macOS/iOS launch, but its Partner
-Center publication is also a protected external action. Configure required
-reviewers before adding these environment-scoped values:
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `MICROSOFT_STORE_PRODUCT_ID` | Environment variable | Partner Center product ID |
-| `AZURE_AD_TENANT_ID` | Secret | Partner Center Azure AD tenant ID |
-| `AZURE_AD_APPLICATION_CLIENT_ID` | Secret | Partner Center application/client ID |
-| `AZURE_AD_APPLICATION_SECRET` | Secret | Partner Center application secret |
-| `SELLER_ID` | Secret | Partner Center seller ID |
-
-The workflow publishes only when a trusted maintainer starts **Desktop release
-→ Run workflow** from protected `main` with `publish_to_store` enabled.
+below. Configure a protected `main` rule: the workflows use
+`github.ref_protected` and will intentionally skip production lanes until that
+control exists. The workflows fail with a named missing-value error until
+their secrets are present. The required Cloudflare, APNs and DNS credentials
+are external prerequisites; none is represented in this repository.
 
 ## `cloudflare-staging`
 
@@ -420,19 +306,3 @@ protected, isolated `cloudflare-staging` Worker in real development App Attest
 mode. It has its own D1, Queues, rate-limit namespace IDs, Worker secrets, and
 `workers.dev` hostname; it never shares the production Worker resources or
 release App Attest configuration.
-
-## Certificate and account prerequisites
-
-- Renew the UniSphereco LLC Apple Developer Program membership before its
-  current expiration. Do not start a submission with an expired membership.
-- Use the registered IDs `com.quakesignal.app` and
-  `com.quakesignal.desktop`. The iOS distribution profile must contain
-  `aps-environment=production` and
-  `com.apple.developer.usernotifications.time-sensitive`; refresh it after
-  enabling App Attest and confirm the signed release archive contains
-  `com.apple.developer.devicecheck.appattest-environment=production`.
-- Do not request or enable Critical Alerts until Apple grants that separate
-  restricted entitlement. QuakeSignal ships standard/time-sensitive alerts.
-- Rotate or revoke any credential immediately if it has been exposed. Delete
-  expired certificates and old provisioning profiles from the protected
-  environment after a successful rotation.

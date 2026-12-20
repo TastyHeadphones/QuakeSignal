@@ -7,43 +7,15 @@ on:
       - "codex/**"
     paths:
       - "backend/cloudflare/**"
+      - "backend/src/**"
       - ".github/workflows/cloudflare-staging.yml"
       - ".github/workflows/cloudflare.yml"
-      - ".github/workflows/ios.yml"
-      - ".github/scripts/verify-ios-release-contract.mjs"
-      - ".github/scripts/verify-ios-release-contract.test.mjs"
-      - ".github/scripts/test_xcode_cloud_release_guard.py"
-      - "ios/ci_scripts/**"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/AppStore/ExportOptions.plist"
   pull_request:
     paths:
       - "backend/cloudflare/**"
+      - "backend/src/**"
       - ".github/workflows/cloudflare-staging.yml"
       - ".github/workflows/cloudflare.yml"
-      - ".github/workflows/ios.yml"
-      - ".github/scripts/verify-ios-release-contract.mjs"
-      - ".github/scripts/verify-ios-release-contract.test.mjs"
-      - ".github/scripts/test_xcode_cloud_release_guard.py"
-      - "ios/ci_scripts/**"
-      - "ios/project.yml"
-      - "ios/QuakeSignal.xcodeproj/project.pbxproj"
-      - "ios/QuakeSignal.xcodeproj/xcshareddata/xcschemes/**"
-      - "ios/QuakeSignal/Supporting/Info.plist"
-      - "ios/QuakeSignalTV/Supporting/Info.plist"
-      - "ios/QuakeSignalVision/Supporting/Info.plist"
-      - "ios/QuakeSignalWatch/Supporting/Info.plist"
-      - "ios/QuakeSignal/Supporting/QuakeSignal-Release.entitlements"
-      - "ios/QuakeSignalVision/Supporting/QuakeSignalVision-Release.entitlements"
-      - "ios/AppStore/ExportOptions.plist"
   workflow_dispatch:
     inputs:
       deploy_staging:
@@ -79,9 +51,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/cloudflare/package-lock.json
-
-      - name: Verify iOS and Worker release contract
-        run: node .github/scripts/verify-ios-release-contract.mjs
 
       - name: Install Worker dependencies
         working-directory: backend/cloudflare
@@ -137,7 +106,6 @@ jobs:
       - name: Reverify immutable release source after dependency install
         run: |
           set -euo pipefail
-          node .github/scripts/verify-ios-release-contract.mjs
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
 
       - name: Render isolated staging Worker configuration

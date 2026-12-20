@@ -380,9 +380,8 @@ checks. Do not claim staging is ready until that verification succeeds.
 
 The generated configuration uses real development App Attest and does **not**
 enable `APP_ATTEST_DEVELOPMENT_BYPASS`, so use it for a physical Debug device.
-Copy `ios/QuakeSignal/Supporting/Debug.local.xcconfig.example` to the ignored
-`Debug.local.xcconfig`, set only the isolated `https://*.workers.dev` URL, and
-run registration, refresh, protected deletion, reinstall/key-rotation, and a
+Point a development client build at only the isolated
+`https://*.workers.dev` URL, and run registration, refresh, protected deletion, reinstall/key-rotation, and a
 clearly labelled sandbox training-push test. A Simulator bypass belongs only to
 an ephemeral local setup and is never a staging, TestFlight, or production
 proof. See [`docs/CLOUDFLARE_PRODUCTION.md`](../../docs/CLOUDFLARE_PRODUCTION.md#isolated-debug-staging-worker)

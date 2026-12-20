@@ -13,7 +13,8 @@ are the execution environment for this repository.
 Never run any of the following on the workstation:
 
 - Xcode, `xcodebuild`, `xcrun`, Simulator, or Apple platform build tools
-- app, backend, desktop, extension, or Worker code
+- app (nsh), backend, or Worker code
+- `nsh` commands (`check`, `build`, `test`, `run`, `package`, `dev`)
 - tests, builds, linters, formatters, type checks, package scripts, or benchmarks
 - repository scripts, migrations, development servers, packaging, or deployment
 - project commands inside Docker, a local virtual machine, or another local app
@@ -33,12 +34,10 @@ do not run the hook; rely on the equivalent required Action instead.
 1. Decide whether execution is actually needed. Documentation, source review,
    and mechanical edits do not require an invented test run.
 2. Match the change to an existing workflow:
-   - Apple/Xcode work: `.github/workflows/ios.yml`
-   - desktop work: `.github/workflows/desktop-build.yml`
-   - Chrome extension work: `.github/workflows/extension-build.yml`
+   - client app (`app/`, nsh: type check, tests, packages for iOS simulator,
+     Android, macOS, Windows, Linux and web): `.github/workflows/app.yml`
    - backend validation: `.github/workflows/cloudflare-staging.yml`
    - production backend deployment: `.github/workflows/cloudflare.yml`
-   - listing assets: `.github/workflows/listing-assets.yml`
    - workflow and repository-skill validation:
      `.github/workflows/workflow-lint.yml` and
      `.github/workflows/skill-validation.yml`
@@ -55,12 +54,13 @@ do not run the hook; rely on the equivalent required Action instead.
    Actions. Never fall back to a local run because CI is slow, unavailable, or
    failing.
 
-## Xcode and screenshots
+## Packaging, Xcode and screenshots
 
-Run Xcode work on a GitHub-hosted macOS runner. Use the existing simulator
-selection in `ios.yml` or add a specific job when another Apple destination is
-required. Generate screenshots, test results, archives, and diagnostic logs on
-the runner and upload them as workflow artifacts.
+Package Apple targets (`ios-simulator`, `macos`) on a GitHub-hosted macOS
+runner, Windows on a Windows runner, and Linux, Android and web on an Ubuntu
+runner, as the package matrix in `app.yml` does. Generate screenshots, test
+results, packages, and diagnostic logs on the runner and upload them as
+workflow artifacts.
 
 Signing, TestFlight upload, App Store Connect upload, and production deployment
 must remain in their protected, purpose-built manual workflows and environments.
