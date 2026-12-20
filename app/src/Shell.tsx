@@ -49,10 +49,21 @@ function SectionContent() {
 
 function RootPage() {
   const title = () => tr(`section.${currentSection()}`);
+  // Reports is a list that scrolls itself, so it gets its own unscrolled page;
+  // each Page keeps one scroll setting for as long as it is mounted.
   return (
-    <Page title={title()} scroll={currentSection() !== "reports"}>
-      {currentSection() === "reports" ? <Reports /> : <SectionContent />}
-    </Page>
+    <If
+      when={currentSection() === "reports"}
+      else={
+        <Page title={title()}>
+          <SectionContent />
+        </Page>
+      }
+    >
+      <Page title={title()} scroll={false}>
+        <Reports />
+      </Page>
+    </If>
   );
 }
 

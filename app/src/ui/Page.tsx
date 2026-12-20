@@ -27,13 +27,17 @@ export function Page(props: {
   );
   return (
     <NavPage title={props.title} header={header}>
-      {props.scroll === false ? (
+      <If
+        when={props.scroll === false}
+        else={
+          <Scroll class="flex-1 bg-background" contentClass="pb-[env(safe-area-inset-bottom)]">
+            <View class={`w-full gap-5 self-center p-4 ${platform.desktop ? "max-w-3xl py-6" : ""}`}>{props.children}</View>
+          </Scroll>
+        }
+      >
+        {/* A list scrolls itself: it needs a bounded height, not a scroll view around it. */}
         <View class="flex-1 bg-background">{props.children}</View>
-      ) : (
-        <Scroll class="flex-1 bg-background" contentClass="pb-[env(safe-area-inset-bottom)]">
-          <View class={`w-full gap-5 self-center p-4 ${platform.desktop ? "max-w-3xl py-6" : ""}`}>{props.children}</View>
-        </Scroll>
-      )}
+      </If>
     </NavPage>
   );
 }
