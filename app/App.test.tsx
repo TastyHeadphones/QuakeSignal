@@ -101,7 +101,8 @@ describe("navigation", () => {
     await app.press("text:Reports");
     await app.waitFor("text:Hokkaido Eastern Offshore");
     await app.press("text:Hokkaido Eastern Offshore");
-    await app.waitFor("text:Revisions");
+    // Section titles are set in capitals, so wait for the first revision row instead.
+    await app.waitFor("text:Revision 1");
     expect(app.texts()).toContain("JMA reports");
   });
 
