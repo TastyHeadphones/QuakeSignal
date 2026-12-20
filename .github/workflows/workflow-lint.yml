@@ -54,7 +54,7 @@ jobs:
       - name: Reject self-hosted runners
         run: |
           set -euo pipefail
-          if grep -nE 'runs-on:.*self-hosted' .github/workflows/*.yml; then
+          if grep -nE '^[[:space:]]*runs-on:.*self-hosted' .github/workflows/*.yml; then
             echo "::error::Project workflows must use GitHub-hosted runners only"
             exit 1
           fi
