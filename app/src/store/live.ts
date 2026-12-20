@@ -106,11 +106,12 @@ function open(route: Route) {
     }, 20_000);
   });
 
-  socket.addEventListener("message", (message: { data: unknown }) => {
-    if (typeof message.data !== "string") return;
+  socket.addEventListener("message", (event: Event) => {
+    const data: unknown = (event as unknown as { data: unknown }).data;
+    if (typeof data !== "string") return;
     let payload: unknown;
     try {
-      payload = JSON.parse(message.data);
+      payload = JSON.parse(data);
     } catch {
       return;
     }

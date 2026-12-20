@@ -159,7 +159,7 @@ function Stat(props: { label: string; value: string }) {
   return (
     <View class="flex-1 gap-0.5 rounded-(--radius) bg-muted px-3 py-2">
       <Text class="text-xs text-muted-foreground">{props.label}</Text>
-      <Text numberOfLines={1} class="text-base font-semibold text-foreground">
+      <Text class="line-clamp-1 text-base font-semibold text-foreground">
         {props.value}
       </Text>
     </View>

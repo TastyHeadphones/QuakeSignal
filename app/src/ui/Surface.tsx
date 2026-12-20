@@ -41,7 +41,8 @@ export type BadgeTone =
   | "minor"
   | "moderate"
   | "strong"
-  | "severe";
+  | "severe"
+  | "cancelled";
 
 const BADGE: Record<BadgeTone, string> = {
   normal: "bg-status-normal",
@@ -54,6 +55,7 @@ const BADGE: Record<BadgeTone, string> = {
   moderate: "bg-mag-moderate",
   strong: "bg-mag-strong",
   severe: "bg-mag-severe",
+  cancelled: "bg-status-muted",
 };
 
 /** A small filled label. Status is said in words too, never by color alone. */

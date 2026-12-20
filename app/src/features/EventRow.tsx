@@ -30,10 +30,10 @@ export function EventRow(props: { event: () => QuakeEvent }) {
       <View class="flex-row items-center gap-3">
         <MagnitudeTile magnitude={event().magnitude} tone={severity(event())} />
         <View class="flex-1 gap-1">
-          <Text numberOfLines={1} class="text-base font-semibold text-foreground">
+          <Text class="line-clamp-1 text-base font-semibold text-foreground">
             {event().hypocenter}
           </Text>
-          <Text numberOfLines={1} class="text-sm text-muted-foreground">
+          <Text class="line-clamp-1 text-sm text-muted-foreground">
             {`${formatAgo(event().originTimeUtc, currentTime())} · ${tr(`source.${event().sourceId}`)}`}
           </Text>
         </View>
