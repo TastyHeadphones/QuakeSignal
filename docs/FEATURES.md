@@ -77,10 +77,9 @@ ships with the app.
 
 The Worker watches the JMA feeds from a Durable Object, stores opted-in APNs
 registrations in D1, fans out pushes through Cloudflare Queues and requires
-App Attest for device changes. The nsh client does not register with it yet,
-because App Attest needs a native module. Operations are documented in
-[`CLOUDFLARE_PRODUCTION.md`](CLOUDFLARE_PRODUCTION.md) and
-[`RELEASE_SECRETS.md`](RELEASE_SECRETS.md).
+App Attest for device changes. The nsh client does not register with it,
+because App Attest needs a native module. The project does not host it and CI
+never deploys it; to run your own, see [`SELF_HOSTING.md`](SELF_HOSTING.md).
 
 ## Not included
 

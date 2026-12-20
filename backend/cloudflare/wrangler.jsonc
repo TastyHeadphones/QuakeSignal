@@ -4,11 +4,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-11",
   "compatibility_flags": ["nodejs_compat"],
-  // UniSphereco LLC explicitly approved this public production origin:
-  // https://quakesignal-api.hopeso.workers.dev. Keep `workers_dev` enabled and
-  // do not add a route or Custom Domain to this production configuration.
-  // Cloudflare serves this public endpoint with normal Web PKI TLS; no private
-  // CA, origin certificate, or client mTLS configuration belongs here.
+  // These values are the project's former deployment at
+  // https://quakesignal-api.hopeso.workers.dev. The project no longer deploys
+  // this Worker; to run your own, replace the name, D1 database, App Attest
+  // identity, routes and rate-limit namespace IDs as described in
+  // docs/SELF_HOSTING.md. Cloudflare serves a workers.dev endpoint with normal
+  // Web PKI TLS; no private CA, origin certificate, or client mTLS belongs here.
   "workers_dev": true,
   "vars": {
     // The queue handler validates these against its `MessageBatch.queue`.

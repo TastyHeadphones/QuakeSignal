@@ -36,8 +36,9 @@ do not run the hook; rely on the equivalent required Action instead.
 2. Match the change to an existing workflow:
    - client app (`app/`, nsh: type check, tests, packages for iOS simulator,
      Android, macOS, Windows, Linux and web): `.github/workflows/app.yml`
-   - backend validation: `.github/workflows/cloudflare-staging.yml`
-   - production backend deployment: `.github/workflows/cloudflare.yml`
+   - backend validation (`backend/`: Worker type check, tests, local smoke,
+     dry-run bundle): `.github/workflows/backend.yml`. No workflow deploys the
+     backend; self-hosters deploy it themselves (`docs/SELF_HOSTING.md`).
    - workflow and repository-skill validation:
      `.github/workflows/workflow-lint.yml` and
      `.github/workflows/skill-validation.yml`
@@ -62,10 +63,10 @@ runner, as the package matrix in `app.yml` does. Generate screenshots, test
 results, packages, and diagnostic logs on the runner and upload them as
 workflow artifacts.
 
-Signing, TestFlight upload, App Store Connect upload, and production deployment
-must remain in their protected, purpose-built manual workflows and environments.
-Do not expose signing material in logs or add a less-protected workflow to work
-around a release gate.
+Signing, store uploads and deployments are not part of this repository's
+Actions. Do not add a workflow that holds signing material or Cloudflare, APNs
+or store credentials, or that deploys anything, unless the user explicitly asks
+for it; if they do, keep it manual and behind a protected environment.
 
 ## Safety and completion
 

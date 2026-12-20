@@ -18,8 +18,8 @@
   },
   // Make a deploy fail closed when the independently provisioned runtime
   // credentials have not reached this Worker. Values are supplied only through
-  // one atomic `wrangler deploy --secrets-file` invocation in the protected
-  // deployment workflow.
+  // one atomic `wrangler deploy --secrets-file` invocation by the operator;
+  // see README.md.
   "secrets": {
     "required": [
       "CLOUDFLARE_TARGET_ACCOUNT_ID",

@@ -90,18 +90,19 @@ flowchart LR
   (UIKit, Android views, AppKit, Win32, GTK, DOM). Pure logic in `src/core`,
   signals in `src/store`, an app-owned component layer in `src/ui`, screens in
   `src/pages`. See [`app/README.md`](app/README.md).
-- **Relay (`backend/cloudflare/`)**: the Cloudflare Worker that watches JMA
-  feeds and fans out APNs pushes to registered devices.
+- **Relay (`backend/cloudflare/`, optional, self-hosted)**: a Cloudflare
+  Worker that watches JMA feeds and fans out APNs pushes to registered native
+  iOS clients. The app does not need it.
 
 ### Repository map
 
 | Path | Contents |
 |---|---|
 | [`app/`](app/) | The nsh client, its tests, translations, theme and design notes |
-| [`backend/cloudflare/`](backend/cloudflare/) | Cloudflare Worker, D1 migrations, queues and operator scripts |
+| [`backend/cloudflare/`](backend/cloudflare/) | Optional self-hosted push relay: Worker, D1 migrations, queues, monitor |
 | [`backend/src/`](backend/src/) | Feed normalization and push policy shared by the Worker |
-| [`docs/`](docs/) | Features, privacy, Wolfx terms, Cloudflare runbooks |
-| [`.github/workflows/`](.github/workflows/) | GitHub-hosted CI: app, Worker, monitors, lint |
+| [`docs/`](docs/) | Features, privacy, Wolfx terms, self-hosting guide |
+| [`.github/workflows/`](.github/workflows/) | GitHub-hosted CI: app, backend validation, lint. Nothing deploys. |
 
 ## Build and verify
 
@@ -124,13 +125,14 @@ nsh run App.tsx
 
 ## Relay and push
 
-The Cloudflare relay at
-[`quakesignal-api.hopeso.workers.dev`](https://quakesignal-api.hopeso.workers.dev)
-stays deployed, and its protected workflows still validate and deploy it
-([`docs/CLOUDFLARE_PRODUCTION.md`](docs/CLOUDFLARE_PRODUCTION.md)).
+The app needs no server: it reads Wolfx directly and alerts while it runs.
+The project no longer hosts a push relay, and GitHub Actions only validates
+`backend/` (the **Backend** workflow) and never deploys it. If you want
+background push for a native iOS client, deploy the relay to your own
+Cloudflare account with [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md).
 Device registration requires Apple App Attest, which the nsh client cannot
-provide without a native module, so **the new client does not register for
-background push yet**. Alerts come from the live feeds while the app runs.
+provide without a native module, so **the nsh client does not register for
+background push**.
 
 ## Localization
 

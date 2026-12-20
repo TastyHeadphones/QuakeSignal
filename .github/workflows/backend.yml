@@ -1,0 +1,168 @@
+name: Backend
+
+# Validation only. This workflow never deploys, holds no Cloudflare or APNs
+# credentials, and never contacts a live Worker. Anyone who runs the relay
+# deploys it to their own account; see docs/SELF_HOSTING.md.
+
+on:
+  push:
+    branches:
+      - main
+      - "codex/**"
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate relay Worker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/cloudflare/package-lock.json
+
+      - name: Install Worker dependencies
+        working-directory: backend/cloudflare
+        run: npm ci
+
+      - name: Type-check Worker
+        working-directory: backend/cloudflare
+        run: npm run check
+
+      - name: Test emergency-alert delivery reliability
+        working-directory: backend/cloudflare
+        run: npm run test:alert-delivery-reliability
+
+      - name: Test delayed Worker readiness gate
+        working-directory: backend/cloudflare
+        run: npm run test:worker-readiness
+
+      - name: Test deployed App Attest policy smoke contract
+        working-directory: backend/cloudflare
+        run: npm run test:smoke-test
+
+      - name: Test App Attest key-rotation registration recovery
+        working-directory: backend/cloudflare
+        run: npm run test:app-attest-registration-recovery
+
+      - name: Test production training-push daily claim limit
+        working-directory: backend/cloudflare
+        run: npm run test:production-training-test-push-limit
+
+      - name: Test delayed training-push TestFlight safety boundary
+        working-directory: backend/cloudflare
+        run: npm run test:delayed-training-test-push
+
+      - name: Test production-gate invariant
+        working-directory: backend/cloudflare
+        run: npm run test:production-gates
+
+      - name: Test APNs secret verifier command boundary
+        working-directory: backend/cloudflare
+        run: npm run test:verify-apns-secret-config
+
+      - name: Test historical APNs incident disposition guard
+        working-directory: backend/cloudflare
+        run: npm run test:historical-apns-incident-disposition
+
+      - name: Smoke the local device-request validation boundary
+        working-directory: backend/cloudflare
+        run: |
+          set -euo pipefail
+          state_dir="$RUNNER_TEMP/quakesignal-worker-state"
+          log_file="$RUNNER_TEMP/quakesignal-worker.log"
+          npx wrangler d1 migrations apply quakesignal-production --local --persist-to "$state_dir"
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --persist-to "$state_dir" > "$log_file" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true; wait "$worker_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            # The Worker deliberately has no successful root route; an HTTP
+            # response (including its expected 404) proves that local workerd
+            # is listening. The following focused script makes the actual
+            # request-boundary assertions.
+            http_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --max-time 2 http://127.0.0.1:8787/ || true)"
+            if [ "$http_status" != "000" ] && [ -n "$http_status" ]; then
+              npm run test:local-request-validation -- http://127.0.0.1:8787
+              npm run test:attested-key-bound-deletion -- http://127.0.0.1:8787
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$log_file"
+          echo "::error::Local Worker did not become ready"
+          exit 1
+
+      - name: Audit Worker dependencies
+        working-directory: backend/cloudflare
+        run: npm audit --audit-level=high
+
+      - name: Validate D1 migrations and Worker bundle
+        working-directory: backend/cloudflare
+        run: |
+          set -euo pipefail
+          npx wrangler d1 migrations apply quakesignal-production --local
+          # Use npx directly. `npm exec wrangler --dry-run` can lose the flag
+          # without npm's `--` delimiter and must never be substituted here.
+          npx wrangler deploy --dry-run
+
+  monitor:
+    name: Validate terminal DLQ monitor
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/cloudflare/terminal-dlq-monitor/package-lock.json
+
+      - name: Install monitor dependencies
+        working-directory: backend/cloudflare/terminal-dlq-monitor
+        run: npm ci
+
+      - name: Generate and check Worker runtime types
+        working-directory: backend/cloudflare/terminal-dlq-monitor
+        run: |
+          set -euo pipefail
+          npx wrangler types
+          npx wrangler types --check
+
+      - name: Type-check and test monitor
+        working-directory: backend/cloudflare/terminal-dlq-monitor
+        run: |
+          set -euo pipefail
+          npm run check
+          npm test
+          npm audit --audit-level=high
+
+      - name: Validate monitor bundle
+        working-directory: backend/cloudflare/terminal-dlq-monitor
+        run: |
+          set -euo pipefail
+          npx wrangler deploy --dry-run
+          npx wrangler deploy --dry-run --config wrangler.staging.jsonc

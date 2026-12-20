@@ -13,51 +13,53 @@ Every five minutes it:
    does not open or update an issue when both aggregate values are zero.
 3. When either value is nonzero, creates or updates one labelled, token-free
    GitHub recovery issue through a GitHub App installation limited to
-   **Issues: write** on `TastyHeadphones/QuakeSignal` only.
+   **Issues: write** on the one repository fixed in `src/index.ts`.
 4. When its Queue probe fails, creates or updates a separate monitor-failure
    issue when GitHub remains reachable, then records the Cron failure.
 5. Only after the complete Queue/GitHub monitor path succeeds, sends one
    no-redirect HTTPS heartbeat to an external missed-heartbeat monitor.
 
 It never requests Queue messages and never logs provider responses, access
-tokens, app JWTs, private keys, device data, or message contents. The existing
-GitHub Actions monitor remains a best-effort secondary check; GitHub documents
-that scheduled workflow runs can be delayed or dropped, so it is not the sole
-five-minute production control.
+tokens, app JWTs, private keys, device data, or message contents.
 
-## Required least-privilege setup
+The monitor is optional. Deploy it only if you run your own relay; see
+[`docs/SELF_HOSTING.md`](../../../docs/SELF_HOSTING.md).
 
-Create a **separate Cloudflare account** for this monitor Worker, then create a
-protected GitHub Environment named `cloudflare-terminal-dlq-monitor-worker`,
-restricted to protected `main` with trusted reviewers. A Workers Scripts: Edit
-token is account-wide: deploying this Worker into the same account as the
-production API would let that token modify the API Worker. The monitor account
-must be distinct; it reaches the production Queue only through its separate
-read-only Queue token.
+## Point it at your repository
 
-The Environment needs these environment-scoped secrets:
+The issue target is fixed in source so a runtime value cannot redirect it.
+Before deploying, set `GITHUB_REPOSITORY` (`owner/name`) and
+`GITHUB_REPOSITORY_ID` (the numeric ID from
+`https://api.github.com/repos/<owner>/<name>`) near the top of
+[`src/index.ts`](src/index.ts) to the repository that should receive recovery
+issues.
 
-| Name | Required scope / value |
+## Least-privilege setup
+
+Deploy the monitor in a **separate Cloudflare account** from the relay. A
+Workers Scripts: Edit token is account-wide, so a monitor in the relay's
+account would be able to modify the relay Worker. The monitor reaches the
+relay's Queue only through a separate read-only Queue token.
+
+The Worker needs these runtime secrets:
+
+| Name | Value |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Deployment token in the separate monitor account: **Workers Scripts: Edit** only. It must not have access to the production account. |
-| `CLOUDFLARE_DEPLOY_ACCOUNT_ID` | Separate account ID where `quakesignal-terminal-dlq-monitor` is deployed. It must differ from the production Queue account. |
-| `CLOUDFLARE_TARGET_ACCOUNT_ID` | Production account ID owning `quakesignal-alert-delivery-dlq-fallback`. It is stored as a runtime Worker secret so the target cannot be changed from source. |
-| `CLOUDFLARE_MONITOR_API_TOKEN` | Separate runtime token: account-scoped **Queues: Read** only. It can list Queues and read aggregate metrics, but cannot read, acknowledge, retry, purge, or redrive messages. |
-| `TERMINAL_DLQ_GITHUB_APP_ID` | Numeric GitHub App ID; the protected workflow maps it to runtime `GITHUB_APP_ID`. GitHub reserves the `GITHUB_` Environment-secret namespace. |
-| `TERMINAL_DLQ_GITHUB_APP_INSTALLATION_ID` | Numeric installation ID for an installation limited to this one repository; mapped to runtime `GITHUB_APP_INSTALLATION_ID`. |
-| `TERMINAL_DLQ_GITHUB_APP_PRIVATE_KEY_PKCS8` | Unencrypted PKCS#8 RSA private-key PEM for that GitHub App; mapped to runtime `GITHUB_APP_PRIVATE_KEY_PKCS8`. |
-| `HEARTBEAT_PING_URL` | Complete opaque **HTTPS** ping URL for an independently operated missed-heartbeat monitor. It is a secret because its path/query commonly contains the check token. The Worker follows no redirects, logs neither URL nor response, and pings only after a full monitor success. Use a distinct check URL for staging and production. |
+| `CLOUDFLARE_TARGET_ACCOUNT_ID` | Account ID that owns `quakesignal-alert-delivery-dlq-fallback`. Stored as a secret so the target cannot be changed from source. |
+| `CLOUDFLARE_MONITOR_API_TOKEN` | Account-scoped **Queues: Read** token only. It can list Queues and read aggregate metrics, but cannot read, acknowledge, retry, purge or redrive messages. |
+| `GITHUB_APP_ID` | Numeric ID of the GitHub App below. |
+| `GITHUB_APP_INSTALLATION_ID` | Numeric installation ID, limited to the one repository. |
+| `GITHUB_APP_PRIVATE_KEY_PKCS8` | Unencrypted PKCS#8 RSA private-key PEM for that App. |
+| `HEARTBEAT_PING_URL` | Complete **HTTPS** ping URL of an independent missed-heartbeat monitor. The Worker follows no redirects and logs neither the URL nor the response. Use a distinct URL for staging and production. |
 
-Create a dedicated GitHub App with repository selection **Only select
-repositories → `TastyHeadphones/QuakeSignal`** and only the repository
-permission **Issues: Read and write** (Metadata read is implicit). Do not grant
-Actions, Contents, Deployments, Administration, Checks, or organization
-permissions; no webhook is required. The Worker requests a fresh, scoped
-installation token for every alert/failure operation and verifies that its
-returned scope is this repository with `issues: write`.
+Create a dedicated GitHub App installed on **only** your repository, with only
+the repository permission **Issues: Read and write** (Metadata read is
+implicit). Grant nothing else; no webhook is required. The Worker requests a
+fresh installation token for every run and verifies that its scope is exactly
+that repository with `issues: write`.
 
-GitHub commonly downloads App private keys as PKCS#1 PEM. Cloudflare Web Crypto
-imports PKCS#8, so convert the file locally without adding it to this repository:
+GitHub usually downloads App private keys as PKCS#1 PEM. Cloudflare Web Crypto
+imports PKCS#8, so convert the key outside this repository:
 
 ```bash
 openssl pkcs8 -topk8 -nocrypt \
@@ -65,50 +67,32 @@ openssl pkcs8 -topk8 -nocrypt \
   -out github-app-private-key-pkcs8.pem
 ```
 
-Store the complete output (including `BEGIN PRIVATE KEY` / `END PRIVATE KEY`)
-as the `TERMINAL_DLQ_GITHUB_APP_PRIVATE_KEY_PKCS8` Environment secret, then
-securely remove the local converted copy. GitHub does not allow custom secret
-names beginning with `GITHUB_`; the protected workflow maps this value to the
-Worker-only runtime name. Do not use a personal access token or an
-Actions-write GitHub App for this monitor.
-
 ## Deploy and verify
 
-Use **Deploy terminal DLQ monitor → Run workflow → `deploy_monitor=true`** from
-protected `main`. The protected job submits all six runtime values using one
-`wrangler deploy --secrets-file` invocation, so the first version has both
-`workers_dev:false` and all required secrets before its `*/5 * * * *` Cron
-Trigger becomes active. Cloudflare documents that Cron changes can take up to
-15 minutes to propagate.
+Write the six values to a JSON secrets file outside the repository, deploy
+them atomically with the Worker so its first version never runs without them,
+then delete the file:
 
-Before treating it as release evidence:
+```bash
+cd backend/cloudflare/terminal-dlq-monitor
+npm ci
+npx wrangler login            # the separate monitor account
+npx wrangler deploy --secrets-file /path/outside/repo/monitor-secrets.json
+```
 
-1. Confirm the protected deploy job and its focused type, JWT, Queue-metric,
-   issue-escalation, and no-public-route checks are green.
-2. Wait for propagation, then confirm at least three on-cadence Cloudflare Cron
-   Events and corresponding token-free `terminal_dlq_monitor_completed` logs.
-   Each normal run also mints a fresh GitHub App installation token and verifies
-   its repository/`issues:write` scope, even while the Queue is empty.
-3. Configure a distinct `HEARTBEAT_PING_URL` for each environment with a
-   staffed recipient and a timeout of roughly 20 minutes for this five-minute
-   Cron (three missed intervals plus jitter). A Worker cannot alert when its
-   own scheduled invocation never starts. Exercise that escalation in the
-   isolated staging monitor; never add test evidence to the production terminal
-   Queue.
-4. Confirm the labelled GitHub recovery issue reaches a staffed responder and
-   rehearse the retention-aware procedure in
-   [`docs/CLOUDFLARE_PRODUCTION.md`](../../../docs/CLOUDFLARE_PRODUCTION.md#terminal-dlq-fallback-recovery).
+The Worker has `workers_dev: false` and a `*/5 * * * *` Cron Trigger.
+Cloudflare can take up to 15 minutes to propagate Cron changes. Then:
 
-To prove the full issue-creation path without adding evidence to production,
-run **Deploy terminal DLQ monitor** with `monitor_target=staging` in the
-separately reviewer-protected `cloudflare-terminal-dlq-monitor-worker-staging`
-Environment. It deploys `wrangler.staging.jsonc` with a staging Queue-account
-Read token and the same repository-limited GitHub App. The source fixes the
-staging Queue and a distinct `quakesignal-staging-terminal-dlq-fallback` label;
-it cannot be pointed at an arbitrary Queue or repository. Exercise that test
-issue, notify the responder, then manually close it before production
-attestation.
+1. Confirm at least three on-cadence Cron Events and the matching token-free
+   `terminal_dlq_monitor_completed` logs.
+2. Give the heartbeat monitor a timeout of about 20 minutes (three missed
+   intervals plus jitter) and a recipient who will act on it. A Worker cannot
+   alert when its own scheduled run never starts.
+3. Rehearse the recovery steps in
+   [`docs/SELF_HOSTING.md`](../../../docs/SELF_HOSTING.md#terminal-dlq-fallback-recovery).
 
-The monitor is recommended operational evidence for a launch promotion, but it
-is not a deployment gate. The current GitHub-only schedule history alone is
-not sufficient evidence that an independent Cron monitor is operating.
+To prove the issue path without adding evidence to your production Queue,
+deploy `wrangler.staging.jsonc` (`--config wrangler.staging.jsonc`) against a
+staging relay. It watches a staging Queue and uses a distinct
+`quakesignal-staging-terminal-dlq-fallback` label; close its test issue by
+hand afterwards.

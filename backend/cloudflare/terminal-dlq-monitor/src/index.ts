@@ -521,7 +521,7 @@ into this issue.
 ## Required recovery
 
 1. Page the designated production responder and follow
-   \`docs/CLOUDFLARE_PRODUCTION.md#terminal-dlq-fallback-recovery\`.
+   \`docs/SELF_HOSTING.md#terminal-dlq-fallback-recovery\`.
 2. Preserve the terminal Queue: do not attach a Worker consumer, purge it, or
    acknowledge messages before D1 and the Durable Object are demonstrably
    healthy.
@@ -546,7 +546,7 @@ that has not been observed.
 
 No Queue messages, API response bodies, device data, tokens, or credentials
 are included. Restore the monitor, manually run the reviewed GitHub monitor,
-and follow \`docs/CLOUDFLARE_PRODUCTION.md#terminal-dlq-fallback-recovery\`.
+and follow \`docs/SELF_HOSTING.md#terminal-dlq-fallback-recovery\`.
 `;
 }
 

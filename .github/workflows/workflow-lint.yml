@@ -7,11 +7,9 @@ on:
       - "codex/**"
     paths:
       - ".github/workflows/**"
-      - ".github/scripts/**"
   pull_request:
     paths:
       - ".github/workflows/**"
-      - ".github/scripts/**"
   workflow_dispatch:
 
 concurrency:
@@ -45,10 +43,10 @@ jobs:
           go version
           go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml
 
-      - name: Reject forbidden monitor GitHub secret names
+      - name: Reject reserved GitHub secret names
         run: |
           set -euo pipefail
-          if grep -nE '\$\{\{[[:space:]]*secrets\.GITHUB_' .github/workflows/terminal-dlq-monitor.yml; then
+          if grep -nE '\$\{\{[[:space:]]*secrets\.GITHUB_' .github/workflows/*.yml; then
             echo "::error::GitHub does not permit custom secret names beginning with GITHUB_"
             exit 1
           fi
@@ -71,13 +69,3 @@ jobs:
             echo "::error::Pin every action to a full commit SHA with a version comment"
             exit 1
           fi
-
-      - name: Test terminal DLQ fallback monitor
-        run: |
-          set -euo pipefail
-          bash -n .github/scripts/check-terminal-dlq-fallback.sh
-          bash -n .github/scripts/open-or-update-terminal-dlq-recovery-issue.sh
-          bash -n .github/scripts/test-check-terminal-dlq-fallback.sh
-          bash -n .github/scripts/test-open-or-update-terminal-dlq-recovery-issue.sh
-          bash .github/scripts/test-check-terminal-dlq-fallback.sh
-          bash .github/scripts/test-open-or-update-terminal-dlq-recovery-issue.sh

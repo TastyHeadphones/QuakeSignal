@@ -72,7 +72,7 @@ QuakeSignal は日本と中国の公開地震フィードを受信し、すべ�
 - **クライアント（`app/`）**：QuickJS 上の nsh TSX と Rust エンジン、ネイティブビュー（UIKit、Android、AppKit、Win32、GTK、DOM）。
   純粋なロジックは `src/core`、シグナルは `src/store`、アプリ独自のコンポーネントは `src/ui`、画面は `src/pages`。
   詳しくは [`app/README.md`](app/README.md)。
-- **リレー（`backend/cloudflare/`）**：気象庁フィードを監視し、登録済み端末へ APNs プッシュを配信する Cloudflare Worker。
+- **リレー（`backend/cloudflare/`、任意・セルフホスト）**：気象庁フィードを監視し、登録済みのネイティブ iOS クライアントへ APNs プッシュを配信する Cloudflare Worker。アプリの動作には不要です。
 
 ## ビルドと検証
 
@@ -88,10 +88,11 @@ nsh run App.tsx
 
 ## リレーとプッシュ通知
 
-Cloudflare リレー [`quakesignal-api.hopeso.workers.dev`](https://quakesignal-api.hopeso.workers.dev)
-は引き続き稼働し、保護されたワークフローで検証・デプロイされます。端末登録には Apple App Attest が必要で、
-nsh クライアントはネイティブモジュールなしでは提供できないため、**新しいクライアントはまだバックグラウンドのプッシュ通知に登録しません**。
-通知はアプリ起動中にリアルタイムフィードから届きます。
+アプリはサーバーを必要とせず、Wolfx から直接データを読み込み、起動中に通知します。
+本プロジェクトはプッシュ通知リレーをホストしておらず、GitHub Actions は `backend/` を検証するだけ（**Backend** ワークフロー）でデプロイはしません。
+ネイティブ iOS クライアント向けにバックグラウンドのプッシュ通知が必要な場合は、[`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md)（英語）に従って
+ご自身の Cloudflare アカウントへリレーをデプロイしてください。端末登録には Apple App Attest が必要で、
+nsh クライアントはネイティブモジュールなしでは提供できないため、**nsh クライアントはバックグラウンドのプッシュ通知に登録しません**。
 
 ## ローカライズ
 

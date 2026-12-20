@@ -51,21 +51,25 @@ app hands it to your browser or phone app under their own policies.
 
 ## The notification relay
 
-The Cloudflare Worker at `https://quakesignal-api.hopeso.workers.dev` delivers
-APNs pushes to devices that registered with it from the previous SwiftUI iPhone
-and iPad app. The current app does not register with it. For those earlier
-registrations it holds the APNs device token, the alert preferences sent with
-it and an App Attest integrity record in Cloudflare D1, uses them only to
-deliver alerts, and removes a registration that has not been refreshed within
-90 days. Cloudflare may process ordinary network and security metadata for
-requests to the relay and its public pages.
+The project no longer deploys a hosted push relay, and the current app never
+contacts one. Earlier SwiftUI iPhone and iPad releases registered with the
+relay at `https://quakesignal-api.hopeso.workers.dev`. While that relay remains
+online, it holds for those earlier registrations the APNs device token, the
+alert preferences sent with it and an App Attest integrity record in Cloudflare
+D1, uses them only to deliver alerts, and removes a registration that has not
+been refreshed within 90 days. Cloudflare may process ordinary network and
+security metadata for requests to it.
+
+The relay's source stays in this repository so that anyone can run their own
+([`SELF_HOSTING.md`](SELF_HOSTING.md)). Whoever runs such a relay is
+responsible for the data it holds; this policy does not cover it.
 
 ## Third-party services
 
 | Service | Used for | What it receives |
 |---|---|---|
 | [Wolfx](https://wolfx.jp) | Earthquake data | Connection metadata such as your IP address |
-| Cloudflare (Workers, D1, Queues) | The relay and its public pages | Request metadata; earlier iPhone/iPad registrations as described above |
+| Cloudflare (Workers, D1, Queues) | The former relay only | Request metadata; earlier iPhone/iPad registrations as described above |
 | Apple APNs and App Attest | Earlier iPhone/iPad registrations only | Notification delivery and attestation material under Apple's policies |
 | GitHub | Source code, releases and issues | Standard web-request and account data under GitHub's policies |
 

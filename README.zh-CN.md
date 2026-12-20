@@ -71,7 +71,7 @@ QuakeSignal 接收日本和中国的公开地震数据源，并以“距离您�
 - **客户端（`app/`）**：运行在 QuickJS 上的 nsh TSX，配合 Rust 引擎与原生视图（UIKit、Android、AppKit、Win32、GTK、DOM）。
   纯逻辑在 `src/core`，信号状态在 `src/store`，应用自己的组件层在 `src/ui`，页面在 `src/pages`。
   详见 [`app/README.md`](app/README.md)。
-- **中继（`backend/cloudflare/`）**：监听日本气象厅数据源、向已注册设备推送 APNs 通知的 Cloudflare Worker。
+- **中继（`backend/cloudflare/`，可选，自行部署）**：监听日本气象厅数据源、向已注册的原生 iOS 客户端推送 APNs 通知的 Cloudflare Worker。应用本身不需要它。
 
 ## 构建与验证
 
@@ -87,9 +87,10 @@ nsh run App.tsx
 
 ## 中继与推送
 
-Cloudflare 中继 [`quakesignal-api.hopeso.workers.dev`](https://quakesignal-api.hopeso.workers.dev)
-继续运行，并由受保护的工作流验证和部署。设备注册需要 Apple App Attest，而 nsh 客户端在没有原生模块时无法提供，
-因此**新客户端暂未注册后台推送**。提醒在应用运行时来自实时数据源。
+应用不需要服务器：它直接读取 Wolfx 数据，并在运行时发出提醒。
+本项目不再托管推送中继，GitHub Actions 只验证 `backend/`（**Backend** 工作流），从不部署。
+如需为原生 iOS 客户端提供后台推送，请按照 [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md)（英文）将中继部署到你自己的 Cloudflare 账户。
+设备注册需要 Apple App Attest，而 nsh 客户端在没有原生模块时无法提供，因此 **nsh 客户端不会注册后台推送**。
 
 ## 本地化
 

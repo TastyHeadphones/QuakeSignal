@@ -1,4 +1,17 @@
-# Cloudflare alert-delivery operations
+# QuakeSignal push relay (self-hosted)
+
+This Cloudflare Worker is an optional APNs push relay. The QuakeSignal project
+does not run a public instance and GitHub Actions never deploys it: the
+[`Backend`](../../.github/workflows/backend.yml) workflow only type-checks,
+tests and dry-runs it. To run your own, follow
+[`docs/SELF_HOSTING.md`](../../docs/SELF_HOSTING.md).
+
+The current nsh app does not call this relay. It reads Wolfx directly and
+alerts locally while it is running. The relay serves a native iOS client that
+proves itself with Apple App Attest and receives alerts through APNs, so using
+it requires your own Apple Developer team, App ID, APNs key and such a client.
+
+## Architecture
 
 QuakeSignal separates upstream event ingestion from APNs fan-out:
 
@@ -90,14 +103,12 @@ exists, the private relay status returns `503` with
 storage are unavailable, the DLQ message remains retriable. Its bounded DLQ
 consumer policy finally routes the original message to the intentionally
 consumerless `quakesignal-alert-delivery-dlq-fallback` Queue. Cloudflare Queue
-backlog is not available to this Worker, so the separate cron-only
+backlog is not available to this Worker, so the optional, separate cron-only
 [`terminal-DLQ monitor`](terminal-dlq-monitor/) reads only the Queue's aggregate
 Cloudflare metrics and opens one labelled recovery issue on any retained
-evidence. Its GitHub Actions counterpart is a best-effort secondary check, not
-the sole cadence control. Configure the independent monitor, its heartbeat
-alert, and the recovery runbook before Cloudflare's consumerless-DLQ retention
-ends; see
-[`docs/CLOUDFLARE_PRODUCTION.md`](../../docs/CLOUDFLARE_PRODUCTION.md#terminal-dlq-fallback-recovery).
+evidence. Configure it, its heartbeat alert, and the recovery steps before
+Cloudflare's consumerless-DLQ retention ends; see
+[`docs/SELF_HOSTING.md`](../../docs/SELF_HOSTING.md#terminal-dlq-fallback-recovery).
 
 The APNs delivery journal is also a readiness boundary. Before a small provider
 batch starts, one record durably captures its exact queued event/delivery data
@@ -147,266 +158,6 @@ uses the event report/origin timestamp but is never later than the same cap
 after durable creation, so future source-clock skew cannot extend retries. An
 expired page is terminalized without making an APNs request; its active provider
 incident remains visible for review.
-
-## Production origin and first deployment
-
-UniSphereco LLC explicitly approved the public production origin
-`https://quakesignal-api.hopeso.workers.dev`. The checked-in production
-configuration uses the `quakesignal-api` Worker name, sets `workers_dev=true`,
-and deliberately contains no Custom Domain or route. The account used by the
-protected production workflow must own the `hopeso.workers.dev` subdomain; do
-not substitute another `workers.dev` URL in a Release archive or protected
-environment variable. The generated staging configuration and protected
-workflow still use a separate staging Worker for physical Debug testing; see
-[Isolated Debug staging](#isolated-debug-staging).
-
-This is an intentional public `workers.dev` production endpoint, not an
-unconfigured custom-domain fallback. Cloudflare serves it with normal public
-Web PKI TLS. Do not create a private CA, ship a private root certificate, use a
-Cloudflare origin certificate as a client trust anchor, or add client mTLS to
-the public iOS API. Production App Attest and the native Worker rate-limit
-bindings are the application-layer controls instead.
-
-Create the named queues once in the Cloudflare account that owns the Worker.
-The commands use the account selected by the local Wrangler login, so first run
-`npx wrangler whoami` and confirm it is the UniSphereco production account that
-owns `hopeso.workers.dev` and `quakesignal-api`. Stop on any mismatch; never
-create these production Queues in a previously authenticated personal or
-staging account:
-
-```bash
-npx wrangler queues create quakesignal-alert-delivery
-npx wrangler queues create quakesignal-alert-delivery-dlq
-npx wrangler queues create quakesignal-alert-delivery-dlq-fallback
-```
-
-The independent cron-only terminal-DLQ monitor is recommended for the exact
-consumerless `quakesignal-alert-delivery-dlq-fallback` Queue. The GitHub
-Actions monitor remains a secondary check because GitHub can delay or drop
-scheduled workflow runs. The production deployment gate does not inspect Queue
-depth or Cloudflare dashboard alert wiring. Deploying without the independent
-monitor is an explicit acceptance that terminal-Queue backlog or a missed Cron
-run may go unnoticed until manual inspection. See
-[`docs/CLOUDFLARE_PRODUCTION.md`](../../docs/CLOUDFLARE_PRODUCTION.md#terminal-dlq-fallback-recovery)
-for the recovery runbook.
-
-Run the migrations in filename order; the queue/deduplication schema is in
-`0002_delivery_retention.sql` and DLQ incident health requires
-`0003_dlq_incidents.sql`; the transactional outbox and APNs-quarantine schema
-is `0004_transactional_alert_outbox.sql`; the required hand-off lease/DLQ
-finalization columns are in `0005_outbox_queue_leases.sql`; App Attest
-challenge/key/ownership records are in `0006_app_attest.sql`; and the
-one-active-subscription-per-key constraint is in
-`0007_unique_app_attest_subscription.sql`. Do not deploy this Worker revision
-after applying only the earlier schema. `0008_alert_delivery_reliability.sql`
-adds page-level provider-failure health, delivery deadlines, and terminal-outbox
-retention. `0009_production_training_test_push_limit.sql` adds the durable,
-token-free UTC-day App Attest claim required before a production training test
-push. `0010_alert_sound_and_urgent_eew_deadline.sql` adds the exact alert-sound
-preference values and the shorter delivery deadline for urgent EEW warnings.
-`0011_authenticated_app_routes.sql` backfills the current iOS App Attest
-identity, APNs topic, and platform on every registration and adds the route
-audit index. `0012_event_retention_index.sql` adds the revision timestamp index
-used by the 89-day-cutoff event/revision cleanup.
-`0013_alert_lifecycle_and_incident_retention.sql` adds pseudonymous
-active-warning recipient continuity, unique opaque registration revisions and
-rolling-Worker revision triggers, fail-closed unfenced-delete protection,
-bounded token-hash/processed-revision lookup,
-authenticated continuity-fence lineage, resolved incident/page-failure
-retention indexes, and a fresh migration-time retention start for older
-resolved rows whose actual resolution time is unknowable. It also deletes legacy registrations whose
-stored source array is explicitly empty, together with raw-token delivery
-deduplication and orphaned App Attest key state; it never silently enables a
-source. SQLite cannot reverse the one-way hashes in an already-existing
-per-device failure row, so those residual hashes remain on their disclosed
-ordinary/resolved 14-day or active `BadDeviceToken` retention. During the
-rolling compatibility window, legacy invalid-token rows without an attachable
-revision are conservatively pinned to the newest registration clock until a
-new-Worker authenticated renewal resolves the matching hash; this prevents a
-known-invalid token from silently re-entering fanout. Old isolates that attempt
-an unfenced delete fail and must retry after deployment convergence.
-Migrations `0008` through `0013` are required by this
-Worker revision.
-
-Final/cancel continuity deliberately ignores revised magnitude and location
-estimates after an APNs-accepted—or durably possible—active-warning contact and
-survives ordinary APNs token rotation. It does not override current source consent: a registration
-that no longer selects the event's JMA feed is excluded before lifecycle lookup.
-
-The protected **Cloudflare Worker → Run workflow → deploy_production** job is
-the sole normal route for remote D1 migrations and `wrangler deploy`. It runs
-the schema in order after validation, checks APNs secret names, deploys, and
-smoke-tests the service metadata at `/`, `/privacy`, `/support`, and `/terms` through the exact
-approved public `workers.dev` origin. Do not make a routine production release
-by running remote migration or deployment commands from a workstation. Its
-Cloudflare token needs permission to deploy this Worker, manage its Durable
-Object/D1/Queues, and list Worker secret names (not values). A missing secret
-name or App Attest gate blocks deployment. The terminal-DLQ monitor remains an
-optional operational control rather than a deployment attestation.
-
-The same protected GitHub Environment provides the exact
-`CLOUDFLARE_WORKER_URL` and the App Attest review gate; it no longer needs a
-zone ID or a zone-WAF ruleset ID. The three native `ratelimits` bindings in
-`wrangler.jsonc` remain mandatory and are checked by the workflow's Wrangler
-dry run. Before deploying, the production gate uses the Cloudflare API to
-confirm that the selected account owns `hopeso.workers.dev`; it does not query
-or require a Custom Domain or WAF zone. For the one-time TestFlight bootstrap,
-a reviewer sets
-`APP_ATTEST_PRODUCTION_ENFORCED=false` and starts the protected workflow with
-`bootstrap_testflight=true`; this still deploys the production fail-closed App
-Attest verifier and APNs configuration, but does not authorize a public app
-release. After physical TestFlight verification, the reviewer changes that
-variable to `true` and runs the normal launch phase with the bootstrap input
-disabled. The Worker implements the real
-one-time Apple App Attest challenge/attestation/assertion protocol—there is no
-static client secret. It binds the exact JSON bytes, method, path, and operation
-to a five-minute challenge; validates Apple's certificate chain, nonce, RP ID,
-AAGUID, credential ID, signature, and monotonic counter; and records the
-public key plus replay state transactionally with the device mutation. A valid
-key can delete or trigger a training push only for its own subscription. The
-reviewed training action has only two client-selected modes: an immediate
-alert, or the fixed 90-second delayed TestFlight check. The latter is available
-only to an attested production registration and cannot select an arbitrary
-delivery time.
-
-An attested deletion may use the exact empty JSON object (`{}`) when the app no
-longer has an APNs token. It requires an assertion from a key that already owns
-the active subscription, removes only that key's matching delivery and failure
-records, and remains idempotent. A fresh key cannot claim a legacy/unbound row
-with `{}`; it must carry the exact APNs token or use the support deletion path.
-The tokenless shape is never a development-bypass or unauthenticated
-capability: without a valid App Attest proof it receives the normal `token is
-required` `400` response.
-
-The checked-in Worker configuration is production fail-closed:
-`APP_ATTEST_ENFORCEMENT=required`. Do not add
-`APP_ATTEST_DEVELOPMENT_BYPASS=true` to a production environment. That bypass
-is honored only when a short-lived local test setup explicitly sets both
-`APP_ATTEST_ENFORCEMENT=development` and the bypass variable, allowing the
-Simulator's documented unsupported-service path without weakening production.
-The protected staging configuration intentionally does not set it.
-The current App Attest release-metadata extension is optional for valid iOS
-17–26 proofs; when Apple supplies it, the Worker requires exactly the approved
-TestFlight/App Store category and a version in
-`APP_ATTEST_ALLOWED_BUNDLE_VERSIONS`.
-
-## Authenticated app identity and APNs routes
-
-`APP_ATTEST_APNS_ROUTES` is a non-secret JSON array. Each entry has exactly
-`appIdentity`, `apnsTopic`, and `platform`; presence in this array is the only
-way to enable a platform route. The configured primary `APP_ATTEST_APP_ID` must
-always be present because existing iOS clients omit `appIdentity`. When the
-route setting is entirely absent, the Worker synthesizes that one historical
-iOS mapping from `APP_ATTEST_APP_ID` and `APNS_BUNDLE_ID`.
-
-For a new App Attest key, a newer client may add `appIdentity` to the exact
-registration JSON. The challenge already binds the SHA-256 of those exact
-bytes, and the Worker verifies the resulting proof against that allow-listed
-App ID. For an existing key, the persisted App ID is authoritative and a
-request cannot switch it. The client cannot provide `apnsTopic` or `platform`;
-those fields and common aliases are rejected. Registration stores the resolved
-tuple, and delivery matches it against the current allow-list again before
-setting the APNs `apns-topic` header.
-
-Production currently enables only:
-
-```json
-[{"appIdentity":"5TT564H883.com.quakesignal.app","apnsTopic":"com.quakesignal.app","platform":"ios"}]
-```
-
-That single authenticated identity/topic serves the native iOS/iPadOS product.
-visionOS is deliberately excluded because Apple does not list Push
-Notifications or Time Sensitive Notifications as supported visionOS
-provisioning capabilities; the Vision app is foreground-only. The
-`platform: "ios"` value is therefore both the canonical routing/audit label and
-the complete enabled public platform scope. Watch has a distinct identity and
-topic and remains disabled as described below.
-
-The public `quakesignal-app-attest-policy/v2` metadata fingerprint includes this
-validated route array after rebuilding every entry in fixed key order and
-sorting by `appIdentity`. The build-8 release contract requires the normalized
-array above exactly, so a missing, changed, or additional production route
-cannot pass the pre-signing source check or the live service-metadata fingerprint
-check. Route JSON whitespace and object-key order do not affect the digest.
-The legacy single-iOS fallback remains deliberate for configurations where
-`APP_ATTEST_APNS_ROUTES` is entirely absent, but it is not accepted by the
-build-8 production release contract.
-
-The Watch route is intentionally disabled. After its signing/App Attest flow,
-APNs entitlement, provider-key access, and physical-device delivery have been
-separately proven, a reviewed configuration may append the following entry;
-do not assume that credentials for the iOS topic authorize it:
-
-```json
-{"appIdentity":"5TT564H883.com.quakesignal.app.watchkitapp","apnsTopic":"com.quakesignal.app.watchkitapp","platform":"watchos"}
-```
-
-## Isolated Debug staging
-
-`staging/wrangler.staging.template.json` is rendered only by
-`scripts/render-staging-config.mjs`; do not hand-copy it over `wrangler.jsonc`
-or commit a generated configuration. The renderer requires a staging-named
-Worker, a separate D1 name/UUID, and three distinct staging rate-limit namespace
-IDs. It derives these Queue names from the Worker name:
-
-```text
-<staging-worker>-alert-delivery
-<staging-worker>-alert-delivery-dlq
-<staging-worker>-alert-delivery-dlq-fallback
-```
-
-It rejects production D1 and rate-limit IDs, omits routes and Custom Domains,
-uses `workers_dev=true`, and passes the derived queue names to the Worker.
-The resulting `workers.dev` host is ordinary public Cloudflare TLS, not a
-private-CA or mTLS deployment.
-
-Provision the isolated D1 database and all three derived Queues before running the
-manual protected **Cloudflare Staging Worker** workflow from protected `main`.
-Set its required GitHub Environment variables and a staging-only Cloudflare
-token in `cloudflare-staging`; the full table and token restrictions are in
-[`docs/RELEASE_SECRETS.md`](../../docs/RELEASE_SECRETS.md#cloudflare-staging).
-That workflow renders into `$RUNNER_TEMP`, validates the bundle, applies only
-the named staging D1 migrations, and deploys only the staging Worker. It is not
-a production deployment route and must receive no production URL, D1 ID, queue
-name, APNs secret, or Cloudflare deployment token.
-
-After the first staging deployment, add `APNS_PRIVATE_KEY`, `APNS_KEY_ID`,
-`APNS_TEAM_ID`, and `APNS_BUNDLE_ID` as secrets on that Worker itself. They are
-separate from the production Worker's secret store and must target the sandbox
-APNs credentials/topic for the Debug build. Set the bare staging `workers.dev`
-URL in `CLOUDFLARE_STAGING_WORKER_URL`, then rerun the workflow with
-`verify_staging_apns=true` to list only secret names and run readiness/smoke
-checks. Do not claim staging is ready until that verification succeeds.
-
-The generated configuration uses real development App Attest and does **not**
-enable `APP_ATTEST_DEVELOPMENT_BYPASS`, so use it for a physical Debug device.
-Point a development client build at only the isolated
-`https://*.workers.dev` URL, and run registration, refresh, protected deletion, reinstall/key-rotation, and a
-clearly labelled sandbox training-push test. A Simulator bypass belongs only to
-an ephemeral local setup and is never a staging, TestFlight, or production
-proof. See [`docs/CLOUDFLARE_PRODUCTION.md`](../../docs/CLOUDFLARE_PRODUCTION.md#isolated-debug-staging-worker)
-for the release-owner runbook.
-
-`wrangler.jsonc` is the source of truth for the producer binding, consumer
-batch/concurrency limits, retry policy, DLQ, and native device-API rate-limit
-bindings. The three rate-limit namespace IDs are account-scoped and must remain
-unique in the Cloudflare account; keep them stable after the first production
-deployment so their counters are not accidentally replaced. Do not add APNs
-credentials to that file. Set the four APNs values only as Worker secrets after
-saving the one-time Apple `.p8` download in the organisation's approved secret
-manager:
-
-As with Queue creation, these interactive commands target the account selected
-by the local Wrangler login. Run `npx wrangler whoami` first and verify the
-production `hopeso.workers.dev` account before entering a secret. They do not
-authorize or replace a workstation production deployment.
-
-```bash
-npx wrangler secret put APNS_PRIVATE_KEY
-npx wrangler secret put APNS_KEY_ID
-npx wrangler secret put APNS_TEAM_ID
-npx wrangler secret put APNS_BUNDLE_ID
-```
 
 ## Operations and privacy
 
