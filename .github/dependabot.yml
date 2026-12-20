@@ -1,0 +1,26 @@
+# Dependabot keeps the self-hosted relay's tooling current. It runs on GitHub,
+# regenerates package-lock.json there, and opens a pull request that the
+# Backend workflow validates. Nothing here deploys.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /backend/cloudflare
+      - /backend/cloudflare/terminal-dlq-monitor
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(backend)"
+    labels:
+      - dependencies
+    # Majors can change Worker runtime behavior: review those by hand.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+    # One pull request per directory instead of one per package.
+    groups:
+      backend-npm:
+        patterns:
+          - "*"

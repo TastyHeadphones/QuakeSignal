@@ -125,7 +125,7 @@ jobs:
           npm audit --omit=dev --audit-level=high
           # Dev tooling (wrangler, miniflare) never ships; report, don't fail.
           if ! npm audit --audit-level=high; then
-            echo "::warning title=Worker dev tooling advisories::npm audit reports high advisories in dev-only tooling. Upgrade wrangler and refresh package-lock.json."
+            echo "::warning title=Worker dev tooling advisories::npm audit reports high advisories in dev-only tooling. Merge the Dependabot backend-npm pull request (.github/dependabot.yml) that upgrades wrangler."
           fi
 
       - name: Validate D1 migrations and Worker bundle
@@ -178,7 +178,7 @@ jobs:
           npm audit --omit=dev --audit-level=high
           # Dev tooling (wrangler, miniflare) never ships; report, don't fail.
           if ! npm audit --audit-level=high; then
-            echo "::warning title=Monitor dev tooling advisories::npm audit reports high advisories in dev-only tooling. Upgrade wrangler and refresh package-lock.json."
+            echo "::warning title=Monitor dev tooling advisories::npm audit reports high advisories in dev-only tooling. Merge the Dependabot backend-npm pull request (.github/dependabot.yml) that upgrades wrangler."
           fi
 
       - name: Validate monitor bundle
